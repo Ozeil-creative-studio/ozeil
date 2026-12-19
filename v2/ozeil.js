@@ -106,7 +106,7 @@
       '<div class="wrap">' +
         '<svg class="lock"><use href="#oz-lock"/></svg>' +
         '<div class="cols">' +
-          '<div><p class="corps">Imprimé à la demande à Montréal.<br>Chaque design est dessiné en interne, ' +
+          '<div><p class="corps">Imprimé à la demande, au Québec.<br>Chaque design est dessiné en interne, ' +
             'puis produit seulement lorsqu\'il est commandé.</p></div>' +
           '<div><h4>Naviguer</h4><ul>' +
             '<li><a href="/v2/">Accueil</a></li>' +
@@ -121,7 +121,7 @@
             '<li><a href="mailto:ozeil.proff@gmail.com">ozeil.proff@gmail.com</a></li>' +
           '</ul></div>' +
         '</div>' +
-        '<div class="bas"><span>© ' + new Date().getFullYear() + ' Ozeil — Montréal, Québec</span>' +
+        '<div class="bas"><span>© ' + new Date().getFullYear() + ' Ozeil — Québec, Canada</span>' +
           '<span><a href="/politique-de-confidentialite">Confidentialité</a></span></div>' +
       '</div>';
   }
