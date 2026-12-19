@@ -157,6 +157,13 @@
     el.className = 'ozl';
     el.setAttribute('role', 'status');
     el.setAttribute('aria-label', 'Chargement');
+    var rang = 0;
+    try {
+      rang = Number(localStorage.getItem('ozeil-chargement')) || 0;
+      localStorage.setItem('ozeil-chargement', (rang + 1) % 2);
+    } catch (e) {}
+    if (rang) style.textContent += '.ozl-piece,.ozl-ecart{animation-delay:-' + (BOUCLE / 2) + 's;}';
+
     el.innerHTML = '<div class="ozl-incline">' +
       '<div class="ozl-piece">' + relief(FORME, 'matrix(1.313223,0,0,.932973,-2892.95917,-8.003053)') + '</div>' +
       '<div class="ozl-piece ozl-haut"><div class="ozl-ecart">' + relief(BARRE, 'matrix(1.095207,0,0,1.113619,-868.475429,-344.440076)') + '</div></div>' +
@@ -172,22 +179,31 @@
     };
   }
 
-  // Deux échanges par boucle. Chaque barre fait un demi-tour autour du centre ;
-  // pendant ce temps elle s’écarte du reste, l’une vers l’avant, l’autre vers
-  // l’arrière, puis revient se poser à la place de l’autre.
+  // Deux échanges par boucle, en alternance. Le premier à plat : les barres
+  // tournent de gauche à droite autour du centre. Le second en culbute : l’une
+  // passe par devant, l’autre par derrière. Chaque fois elles s’écartent du reste
+  // puis se posent à la place l’une de l’autre.
   function tour() {
     var doux = 'animation-timing-function:cubic-bezier(.6,0,.4,1)}';
+    function pose(x, y, z) {
+      return '{transform:rotateX(' + x + 'deg) rotateY(' + y + 'deg) rotateZ(' + z + 'deg);';
+    }
     return '@keyframes ozlTour{' +
-      '0%,6%{transform:rotateZ(0deg);' + doux +
-      '44%,56%{transform:rotateZ(180deg);' + doux +
-      '94%,100%{transform:rotateZ(360deg)}}';
+      '0%,6%' + pose(0, 0, 0) + doux +
+      '44%,56%' + pose(0, 0, 180) + doux +
+      // basculer autour de l’horizontale puis de la verticale revient à un
+      // demi-tour à plat : on retombe pile sur la position de départ
+      '94%,100%' + pose(-180, 180, 180) + '}}';
   }
   // x, y en % du sigle, dans le repère de la barre : toujours vers l’extérieur
   function ecart(nom, x, y, z) {
-    var loin = '{transform:translate3d(' + x + '%,' + y + '%,' + z + 'px);animation-timing-function:ease-in-out}';
-    var pose = '{transform:translate3d(0,0,0);animation-timing-function:ease-in-out}';
-    return '@keyframes ' + nom + '{0%,6%' + pose + '20%,30%' + loin + '44%,56%' + pose +
-      '70%,80%' + loin + '94%,100%' + pose + '}';
+    function a(px, py, pz) {
+      return '{transform:translate3d(' + px + '%,' + py + '%,' + pz + 'px);animation-timing-function:ease-in-out}';
+    }
+    var pose = a(0, 0, 0);
+    return '@keyframes ' + nom + '{0%,6%' + pose + '20%,30%' + a(x, y, z) + '44%,56%' + pose +
+      // en culbute, la rotation donne déjà la profondeur
+      '70%,80%' + a(x, y, 0) + '94%,100%' + pose + '}';
   }
 
   // prête = page chargée, produits affichés, images visibles arrivées
