@@ -26,12 +26,16 @@
   }
 
   // ---------- 2. navigation et pied de page ----------
+  // The Switch et Projet Laura ne vivent pas dans la barre : on y accede autrement.
+  // À propos attend sa page : affiche sans lien pour l'instant.
   var LIENS = [
     { t: 'Boutique', h: '/v2/boutique' },
-    { t: 'The Switch', h: '/the-switch' },
-    { t: 'Projet Laura', h: '/projet-laura' },
-    { t: 'À propos', h: '/v2/#la-marque' }
+    { t: 'À propos', h: null }
   ];
+  function lien(l, classe) {
+    return l.h ? '<a href="' + l.h + '"' + (classe ? ' class="' + classe + '"' : '') + '>' + l.t + '</a>'
+               : '<span class="attente' + (classe ? ' ' + classe : '') + '">' + l.t + '</span>';
+  }
 
   function poseNav() {
     var n = document.querySelector('[data-oz-nav]');
@@ -39,13 +43,11 @@
     n.className = 'nav';
     n.innerHTML =
       '<div class="in">' +
-        '<a href="/v2/" aria-label="Ozeil, accueil">' +
+        '<ul>' + LIENS.map(function (l) { return '<li>' + lien(l) + '</li>'; }).join('') + '</ul>' +
+        '<a class="marque" href="/v2/" aria-label="Ozeil, accueil">' +
           '<svg class="lock"><use href="#oz-lock"/></svg>' +
           '<svg class="sigle"><use href="#oz-sigle"/></svg>' +
         '</a>' +
-        '<ul>' + LIENS.map(function (l) {
-          return '<li><a href="' + l.h + '">' + l.t + '</a></li>';
-        }).join('') + '</ul>' +
         '<div class="fin">' +
           '<span>Panier (0)</span>' +
           '<button class="burger" type="button" aria-expanded="false" aria-controls="oz-volet" ' +
@@ -58,7 +60,7 @@
     volet.className = 'volet';
     volet.id = 'oz-volet';
     volet.innerHTML =
-      LIENS.map(function (l) { return '<a href="' + l.h + '">' + l.t + '</a>'; }).join('') +
+      LIENS.map(function (l) { return lien(l); }).join('') +
       '<div class="pied-volet">' +
         '<a href="https://www.instagram.com/ozeil_officiel/" target="_blank" rel="noopener">Instagram</a>' +
         '<a href="https://www.tiktok.com/@ozeil_officiel" target="_blank" rel="noopener">TikTok</a>' +
@@ -95,9 +97,12 @@
         '<div class="cols">' +
           '<div><p class="corps">Imprimé à la demande à Montréal.<br>Chaque design est dessiné en interne, ' +
             'puis produit seulement lorsqu\'il est commandé.</p></div>' +
-          '<div><h4>Naviguer</h4><ul>' + LIENS.map(function (l) {
-            return '<li><a href="' + l.h + '">' + l.t + '</a></li>';
-          }).join('') + '</ul></div>' +
+          '<div><h4>Naviguer</h4><ul>' +
+            '<li><a href="/v2/boutique">Boutique</a></li>' +
+            '<li><a href="/the-switch">The Switch</a></li>' +
+            '<li><a href="/projet-laura">Projet Laura</a></li>' +
+            '<li><a href="/v2/#la-marque">À propos</a></li>' +
+          '</ul></div>' +
           '<div><h4>Suivre</h4><ul>' +
             '<li><a href="https://www.instagram.com/ozeil_officiel/" target="_blank" rel="noopener">Instagram</a></li>' +
             '<li><a href="https://www.tiktok.com/@ozeil_officiel" target="_blank" rel="noopener">TikTok</a></li>' +
