@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow"><title>Ozeil — Kanit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:ital,wght@0,900;1,900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0A0A0B;color:#EDEDEA;font-family:Inter,system-ui,sans-serif;padding-bottom:120px}
+.wrap{width:min(1180px,92vw);margin:0 auto}
+header{padding:64px 0 30px;border-bottom:1px solid rgba(255,255,255,.14)}
+h1{font-size:clamp(25px,3.4vw,38px);font-weight:600;letter-spacing:-.025em;margin-bottom:12px}
+.sous{color:#86868B;font-size:15px;line-height:1.7;max-width:66ch}
+.sous b{color:#EDEDEA;font-weight:500}
+.bloc{padding:48px 0;border-bottom:1px solid rgba(255,255,255,.1)}
+.tit{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#6A6A70;margin-bottom:26px}
+.lock{display:flex;align-items:center;gap:var(--ecart,30px);min-height:110px}
+.sg{height:var(--h,68px);width:auto;aspect-ratio:5020 / 2820;color:#EDEDEA;flex:none}
+.mot{display:flex;align-items:flex-end;white-space:nowrap;
+  transform:skewX(calc((var(--total,15.78) - 15.78) * -1deg));transform-origin:0 100%}
+.zeil{font-family:Kanit;font-weight:900;font-style:italic;line-height:.84;
+  font-size:calc(var(--h,68px) * 1.5075 * 0.47);letter-spacing:-.005em}
+.oc{height:calc(var(--h,68px) * 0.4700);
+  width:auto;aspect-ratio:216.24 / 199;color:#EDEDEA;display:block}
+body.rond .oc{display:none}
+body:not(.rond) .oRond{display:none}
+.oRond{font-family:Kanit;font-weight:900;font-style:italic;line-height:.84;
+  font-size:calc(var(--h,68px) * 1.5075 * 0.47)}
+.mesures{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-top:34px}
+.m{border:1px solid rgba(255,255,255,.13);border-radius:4px;padding:15px 17px}
+.m b{display:block;font-size:19px;font-weight:600;margin-bottom:3px}
+.m span{font-size:11.5px;color:#86868B;line-height:1.45;display:block}
+.pied{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:30;display:flex;gap:16px;
+  align-items:center;background:rgba(16,16,18,.93);border:1px solid rgba(255,255,255,.18);
+  border-radius:999px;padding:11px 18px;backdrop-filter:blur(16px);font-size:12px;white-space:nowrap}
+.pied label{display:flex;align-items:center;gap:8px}
+input[type=range]{width:96px;accent-color:#EDEDEA}
+.pied b{font-weight:500;min-width:40px;display:inline-block;color:#9A9AA0}
+#bO{font:inherit;cursor:pointer;border-radius:999px;padding:6px 13px;color:#EDEDEA;
+  background:transparent;border:1px solid rgba(255,255,255,.26)}
+#bO[aria-pressed="true"]{background:#EDEDEA;color:#111;border-color:#EDEDEA}
+@media(max-width:820px){.pied{font-size:11px;gap:9px;padding:9px 12px}input[type=range]{width:56px}}
+</style></head><body>
+
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="mark" viewBox="400.96 1542.75 5020.47 2820.02" fill="currentColor">
+<g transform="matrix(1.095207,-0,0,1.113619,-868.475429,-344.440076)"><path d="M1923.64,3353.986L1159.079,3353.986C1159.079,3353.986 2244.513,2269.367 2660.273,1853.919C2762.246,1752.024 2901.536,1694.642 3046.908,1694.642L5371.182,1694.642L4883.571,2182.253L3252.836,2182.253C3146.02,2182.253 3043.726,2224.659 2969.14,2299.86C2674.512,2596.919 1923.64,3353.986 1923.64,3353.986Z"/></g>
+  <g transform="matrix(-1.095207,0,0,-1.113619,6690.855475,6249.951887)"><path d="M1923.64,3353.986L1159.079,3353.986C1159.079,3353.986 2244.513,2269.367 2660.273,1853.919C2762.246,1752.024 2901.536,1694.642 3046.908,1694.642L5371.182,1694.642L4883.571,2182.253L3252.836,2182.253C3146.02,2182.253 3043.726,2224.659 2969.14,2299.86C2674.512,2596.919 1923.64,3353.986 1923.64,3353.986Z"/></g>
+  <g transform="matrix(1.313223,-0,0,0.932973,-2892.95917,-8.003053)"><path d="M5339.415,2639.833C5339.415,2639.833 4868.66,3325.152 4681.608,3597.459C4633.474,3667.531 4567.194,3707.098 4497.948,3707.098C4219.282,3707.098 3499.403,3707.098 3499.403,3707.098C3499.403,3707.098 3971.378,3020.003 4157.935,2748.416C4205.605,2679.019 4271.246,2639.833 4339.826,2639.833L5339.415,2639.833Z"/></g>
+</symbol>
+<symbol id="ocarre" viewBox="0 0 216.24 199" fill="currentColor">
+  <path fill-rule="evenodd" d="M84.24,0.00L188.24,0.00L208.32,28.00L167.91,171.00L132.00,199.00L28.00,199.00L7.91,171.00L48.32,28.00ZM102.78,37.00L148.78,37.00L158.11,50.00L130.13,149.00L113.46,162.00L67.46,162.00L58.13,149.00L86.11,50.00Z"/>
+</symbol>
+</defs></svg>
+
+<div class="wrap">
+<header>
+  <h1>Ozeil en Kanit — avec ton O carré</h1>
+  <p class="sous">Kanit Black Italic penche naturellement à <b>15,78°</b>. Le O carré est dessiné à partir des mesures relevées sur la police : hauteur de capitale <b>199</b>, fût <b>44</b>, barre <b>40</b>, angles coupés à 45° comme ceux de ton sigle. Il s&rsquo;aligne sur les capitales, sans le débord d&rsquo;une ronde.</p>
+</header>
+
+<section class="bloc">
+  <p class="tit">Le verrouillage</p>
+  <div class="lock">
+    <svg class="sg"><use href="#mark"/></svg>
+    <span class="mot"><svg class="oc"><use href="#ocarre"/></svg><span class="oRond">O</span><span class="zeil">ZEIL</span></span>
+  </div>
+  <div class="mesures">
+    <div class="m"><b>15,78°</b><span>pente naturelle de Kanit — la plus forte des dix candidates</span></div>
+    <div class="m"><b>199 / 44</b><span>hauteur de capitale et épaisseur de fût, à 300 px</span></div>
+    <div class="m"><b>OFL 1.1</b><span>licence écrite dans le fichier de police lui-même</span></div>
+    <div class="m"><b>9 graisses</b><span>chacune avec sa vraie italique dessinée</span></div>
+  </div>
+</section>
+
+<section class="bloc" style="background:#F4F2ED;color:#0E0E0F;margin:0 calc(50% - 50vw);padding-left:calc(50vw - 50%);padding-right:calc(50vw - 50%)">
+  <p class="tit" style="color:#8A857C">Sur le papier</p>
+  <div class="lock">
+    <svg class="sg" style="color:#0E0E0F"><use href="#mark"/></svg>
+    <span class="mot"><svg class="oc" style="color:#0E0E0F"><use href="#ocarre"/></svg><span class="oRond">O</span><span class="zeil">ZEIL</span></span>
+  </div>
+</section>
+
+<section class="bloc">
+  <p class="tit">En petit — lisibilité en barre de navigation</p>
+  <div class="lock" style="--h:26px;--ecart:11px">
+    <svg class="sg"><use href="#mark"/></svg>
+    <span class="mot"><svg class="oc"><use href="#ocarre"/></svg><span class="oRond">O</span><span class="zeil">ZEIL</span></span>
+  </div>
+</section>
+</div>
+
+<div class="pied">
+  <button id="bO" aria-pressed="true">O carré</button>
+  <label>Pente <input type="range" id="pente" min="16" max="34" step="0.5" value="15.78"><b id="vP">15,8°</b></label>
+  <label>Taille <input type="range" id="taille" min="40" max="110" value="68"><b id="vT">68</b></label>
+  <label>Écart <input type="range" id="ecart" min="6" max="70" value="30"><b id="vE">30</b></label>
+</div>
+
+<script>
+const r = document.documentElement;
+const vP = document.getElementById('vP');
+document.getElementById('pente').addEventListener('input', e => {
+  r.style.setProperty('--total', e.target.value);
+  vP.textContent = String(e.target.value).replace('.', ',') + '\u00B0';
+});
+document.getElementById('taille').addEventListener('input', e => {
+  r.style.setProperty('--h', e.target.value + 'px');
+  document.getElementById('vT').textContent = e.target.value;
+});
+document.getElementById('ecart').addEventListener('input', e => {
+  r.style.setProperty('--ecart', e.target.value + 'px');
+  document.getElementById('vE').textContent = e.target.value;
+});
+const bO = document.getElementById('bO');
+bO.addEventListener('click', () => {
+  const carre = bO.getAttribute('aria-pressed') !== 'true';
+  bO.setAttribute('aria-pressed', String(carre));
+  bO.textContent = carre ? 'O carré' : 'O de Kanit';
+  document.body.classList.toggle('rond', !carre);
+});
+</script>
+</body></html>

@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Logo Ozeil — 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat+Alternates:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;overflow:hidden;font-family:'Montserrat Alternates',system-ui,sans-serif;}
+  body{--ui-bg:rgba(18,18,18,.72);--ui-fg:#fff;--ui-bd:rgba(255,255,255,.18);--ui-ab:#fff;--ui-af:#000;background:#000;}
+  body.light{--ui-bg:rgba(255,255,255,.78);--ui-fg:#111;--ui-bd:rgba(0,0,0,.16);--ui-ab:#111;--ui-af:#fff;background:#fff;}
+  #scene{position:fixed;inset:0;}
+  #scene canvas{display:block;}
+  .panel{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:5;
+    display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;
+    max-width:min(94vw,860px);padding:10px 14px;border-radius:26px;
+    background:var(--ui-bg);color:var(--ui-fg);border:1px solid var(--ui-bd);
+    backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);font-size:13px;}
+  .btn{font:inherit;cursor:pointer;border-radius:999px;padding:7px 13px;
+    border:1px solid var(--ui-bd);background:transparent;color:var(--ui-fg);transition:.18s;white-space:nowrap;}
+  .btn:hover{border-color:var(--ui-fg);}
+  .btn[aria-pressed="true"]{background:var(--ui-ab);color:var(--ui-af);border-color:var(--ui-ab);}
+  .sep{width:1px;align-self:stretch;background:var(--ui-bd);margin:0 3px;}
+  label{display:flex;align-items:center;gap:7px;white-space:nowrap;opacity:.85;}
+  input[type=range]{width:96px;accent-color:var(--ui-fg);}
+  .hint{position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:5;
+    font-size:12px;letter-spacing:.04em;color:var(--ui-fg);opacity:.42;pointer-events:none;}
+  @media (max-width:560px){ .sep{display:none;} .panel{font-size:12px;gap:6px;} }
+</style>
+</head>
+<body class="dark">
+
+<div id="scene"></div>
+<p class="hint">Glisse pour tourner · molette pour zoomer</p>
+
+<div class="panel" id="panel">
+  <button class="btn" id="mBlanc" aria-pressed="true">Blanc</button>
+  <button class="btn" id="mNoir" aria-pressed="false">Noir</button>
+  <span class="sep"></span>
+  <label>Épaisseur <input type="range" id="depth" min="2" max="18" value="7"></label>
+  <span class="sep"></span>
+  <button class="btn" id="spin" aria-pressed="true">Rotation</button>
+  <button class="btn" id="face">De face</button>
+  <span class="sep"></span>
+  <button class="btn" id="png">PNG</button>
+  <button class="btn" id="pngT">PNG transparent</button>
+</div>
+
+<script type="importmap">
+{ "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+} }
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { SVGLoader } from 'three/addons/loaders/SVGLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+// Les tracés exacts de « Ozeil New logo.svg »
+const SVG_MARKUP = `
+<svg viewBox="0 0 5906 5906" xmlns="http://www.w3.org/2000/svg">
+  <g transform="matrix(1.095207,-0,0,1.113619,-868.475429,-344.440076)">
+    <path d="M1923.64,3353.986L1159.079,3353.986C1159.079,3353.986 2244.513,2269.367 2660.273,1853.919C2762.246,1752.024 2901.536,1694.642 3046.908,1694.642L5371.182,1694.642L4883.571,2182.253L3252.836,2182.253C3146.02,2182.253 3043.726,2224.659 2969.14,2299.86C2674.512,2596.919 1923.64,3353.986 1923.64,3353.986Z"/>
+  </g>
+  <g transform="matrix(-1.095207,0,0,-1.113619,6690.855475,6249.951887)">
+    <path d="M1923.64,3353.986L1159.079,3353.986C1159.079,3353.986 2244.513,2269.367 2660.273,1853.919C2762.246,1752.024 2901.536,1694.642 3046.908,1694.642L5371.182,1694.642L4883.571,2182.253L3252.836,2182.253C3146.02,2182.253 3043.726,2224.659 2969.14,2299.86C2674.512,2596.919 1923.64,3353.986 1923.64,3353.986Z"/>
+  </g>
+  <g transform="matrix(1.313223,-0,0,0.932973,-2892.95917,-8.003053)">
+    <path d="M5339.415,2639.833C5339.415,2639.833 4868.66,3325.152 4681.608,3597.459C4633.474,3667.531 4567.194,3707.098 4497.948,3707.098C4219.282,3707.098 3499.403,3707.098 3499.403,3707.098C3499.403,3707.098 3971.378,3020.003 4157.935,2748.416C4205.605,2679.019 4271.246,2639.833 4339.826,2639.833L5339.415,2639.833Z"/>
+  </g>
+</svg>`;
+
+const VB = 5906;          // le viewBox du logo
+const FIT = 3.2;          // taille voulue dans la scène
+const host = document.getElementById('scene');
+
+const renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true, preserveDrawingBuffer:true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+host.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(32, window.innerWidth/window.innerHeight, 0.1, 200);
+camera.position.set(0, 0, 7.4);
+
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+const key  = new THREE.DirectionalLight(0xffffff, 1.50); key.position.set(-3.2, 4.0, 5.5);
+const rim  = new THREE.DirectionalLight(0xffffff, 1.20); rim.position.set(4.5, -2.0, -3.5);
+const fill = new THREE.DirectionalLight(0xffffff, 0.90); fill.position.set(-6.0, -1.5, 1.5);
+const hemi = new THREE.HemisphereLight(0xffffff, 0x2a2a2a, 0.90);
+scene.add(key, rim, fill, hemi);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.07;
+controls.enablePan = false;
+controls.minDistance = 3.2;
+controls.maxDistance = 16;
+controls.autoRotate = true;
+controls.autoRotateSpeed = 1.4;
+
+// --- matière -------------------------------------------------------------
+const MODES = {
+  blanc: { bg:0x000000, color:0xffffff, roughness:0.33, metalness:0.06, clearcoat:0.55, env:1.35, exposure:0.86, light:false },
+  noir:  { bg:0xffffff, color:0x0b0b0b, roughness:0.22, metalness:0.18, clearcoat:1.00, env:1.10, exposure:1.15, light:true  }
+};
+const material = new THREE.MeshPhysicalMaterial({ clearcoatRoughness:0.12 });
+
+function applyMode(name){
+  const m = MODES[name];
+  material.color.setHex(m.color);
+  material.roughness = m.roughness;
+  material.metalness = m.metalness;
+  material.envMapIntensity = m.env;
+  material.clearcoat = m.clearcoat;
+  material.needsUpdate = true;
+  scene.background = new THREE.Color(m.bg);
+  renderer.toneMappingExposure = m.exposure;
+  document.body.classList.toggle('light', m.light);
+  document.getElementById('mBlanc').setAttribute('aria-pressed', String(name === 'blanc'));
+  document.getElementById('mNoir').setAttribute('aria-pressed',  String(name === 'noir'));
+}
+
+// --- géométrie -----------------------------------------------------------
+const group = new THREE.Group();
+group.rotation.x = Math.PI;              // le SVG a l'axe Y vers le bas
+scene.add(group);
+
+const shapes = [];
+SVGLoader.prototype.parse.call(new SVGLoader(), SVG_MARKUP).paths
+  .forEach(p => SVGLoader.createShapes(p).forEach(s => shapes.push(s)));
+
+function build(depthPercent){
+  for (let i = group.children.length - 1; i >= 0; i--){
+    const m = group.children[i];
+    m.geometry.dispose();
+    group.remove(m);
+  }
+  const depth  = VB * depthPercent / 100;
+  const bevel  = VB * 0.006;
+  const box    = new THREE.Box3();
+  const geoms  = shapes.map(s => {
+    const g = new THREE.ExtrudeGeometry(s, {
+      depth, bevelEnabled:true, bevelThickness:bevel, bevelSize:bevel, bevelOffset:0, bevelSegments:5, curveSegments:28
+    });
+    g.computeBoundingBox();
+    box.union(g.boundingBox);
+    return g;
+  });
+  const c = new THREE.Vector3(); box.getCenter(c);
+  const s = new THREE.Vector3(); box.getSize(s);
+  geoms.forEach(g => {
+    g.translate(-c.x, -c.y, -c.z);
+    g.computeVertexNormals();
+    group.add(new THREE.Mesh(g, material));
+  });
+  group.scale.setScalar(FIT / Math.max(s.x, s.y));
+}
+
+// --- mise en page --------------------------------------------------------
+function resize(){
+  const w = window.innerWidth, h = window.innerHeight;
+  renderer.setSize(w, h);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  const pull = camera.aspect < 1 ? Math.min(1.9, 1 / camera.aspect) : 1;
+  camera.position.setLength(7.4 * pull);
+  controls.update();
+}
+window.addEventListener('resize', resize);
+
+// --- export --------------------------------------------------------------
+function exportPNG(transparent){
+  const SIDE = 2400;
+  const bg = scene.background;
+  const pr = renderer.getPixelRatio();
+  if (transparent) scene.background = null;
+  renderer.setPixelRatio(1);
+  renderer.setSize(SIDE, SIDE, false);
+  camera.aspect = 1; camera.updateProjectionMatrix();
+  renderer.render(scene, camera);
+  renderer.domElement.toBlob(blob => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = transparent ? 'ozeil-logo-3d-transparent.png' : 'ozeil-logo-3d.png';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    scene.background = bg;
+    renderer.setPixelRatio(pr);
+    resize();
+  }, 'image/png');
+}
+
+// --- commandes -----------------------------------------------------------
+document.getElementById('mBlanc').onclick = () => applyMode('blanc');
+document.getElementById('mNoir').onclick  = () => applyMode('noir');
+document.getElementById('depth').oninput  = e => build(Number(e.target.value));
+document.getElementById('spin').onclick   = e => {
+  controls.autoRotate = !controls.autoRotate;
+  e.currentTarget.setAttribute('aria-pressed', String(controls.autoRotate));
+};
+document.getElementById('face').onclick = () => {
+  controls.autoRotate = false;
+  document.getElementById('spin').setAttribute('aria-pressed', 'false');
+  camera.position.set(0, 0, camera.position.length());
+  controls.target.set(0, 0, 0);
+  controls.update();
+};
+document.getElementById('png').onclick  = () => exportPNG(false);
+document.getElementById('pngT').onclick = () => exportPNG(true);
+
+// --- départ --------------------------------------------------------------
+applyMode('blanc');
+build(7);
+resize();
+
+(function loop(){
+  requestAnimationFrame(loop);
+  controls.update();
+  renderer.render(scene, camera);
+})();
+
+window.__ozeil3d = { scene, camera, group, controls, renderer, applyMode, build };
+</script>
+
+</body>
+</html>

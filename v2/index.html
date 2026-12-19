@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0A0A0B">
+<meta name="robots" content="noindex, nofollow">
+<title>Ozeil — vêtements imprimés à la demande, Montréal</title>
+<meta name="description" content="Marque de vêtements indépendante de Montréal. Hoodies, t-shirts et accessoires dessinés en interne, imprimés à la demande — rien n'est stocké, rien n'est gaspillé.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Ozeil — vêtements imprimés à la demande">
+<meta property="og:description" content="Marque de vêtements indépendante de Montréal. Designs dessinés en interne, imprimés à la demande.">
+<meta property="og:locale" content="fr_CA">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/v2/ozeil.css">
+<link rel="icon" type="image/svg+xml" href="/v2/ozeil-favicon.svg">
+<style>
+/* =============== la vitrine d'arrivee =============== */
+.vitrine{padding:clamp(14px,1.8vw,26px) 0 clamp(16px,2vw,30px);background:var(--noir);}
+.panneau-scene{width:min(1300px,94vw);margin:0 auto;position:relative;
+  border-radius:clamp(10px,1.1vw,16px);overflow:hidden;background:#000;
+  height:clamp(400px,62svh,660px);}
+
+.diapo{position:absolute;inset:0;opacity:0;visibility:hidden;
+  transition:opacity .62s ease,visibility .62s;}
+.diapo.active{opacity:1;visibility:visible;}
+
+/* Le sigle en volume : un seul canevas pour toutes les diapositives.
+   Sa boite fait 1,2 fois celle du sigle plat, pour que la rotation ne le rogne pas. */
+.sigle-3d{position:absolute;left:41%;top:40%;transform:translate(-50%,-50%);
+  width:74.4%;aspect-ratio:5020 / 2820;z-index:0;pointer-events:none;
+  opacity:0;transition:opacity 1.1s ease;}
+.sigle-3d.pret{opacity:1;}
+.sigle-3d canvas{display:block;width:100%!important;height:100%!important;}
+/* la 3D a pris le relais : le sigle plat s'efface */
+body.sigle3d .fond-sigle{display:none;}
+
+/* le sigle geant, derriere le produit */
+.fond-sigle{position:absolute;left:41%;top:40%;transform:translate(-50%,-50%) scale(.94);
+  width:62%;height:auto;aspect-ratio:5020 / 2820;color:var(--craie);z-index:0;opacity:0;
+  transition:opacity .9s ease,transform 1.3s cubic-bezier(.2,.7,.25,1);pointer-events:none;}
+.diapo.active .fond-sigle{opacity:1;transform:translate(-50%,-50%) scale(1);}
+
+/* le produit, centre et grand */
+.visuel{position:absolute;inset:0 18% 0 0;z-index:1;display:grid;place-items:center;}
+/* Vetements : poses sur le bas, ils occupent toute la hauteur et mordent le bord.
+   Les accessoires restent centres : une casquette coupee en bas, ca ferait rate. */
+.diapo.vetement .visuel{place-items:end center;}
+.diapo.vetement .visuel img{max-height:146%;margin-bottom:-15vh;}
+.visuel img{max-width:76%;max-height:92%;width:auto;height:auto;position:relative;z-index:2;
+  filter:drop-shadow(0 30px 50px rgba(0,0,0,.55));
+  transform:scale(1.04);transition:transform 1.1s cubic-bezier(.2,.7,.25,1);}
+.diapo.active .visuel img{transform:scale(1);}
+
+/* la carte d'informations, posee par-dessus */
+.carte-infos{position:absolute;right:clamp(14px,2.6vw,34px);bottom:clamp(14px,2.6vw,34px);
+  z-index:4;width:min(37%,390px);min-width:270px;
+  background:rgba(32,32,36,.66);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border:1px solid rgba(255,255,255,.14);border-radius:clamp(8px,.9vw,14px);
+  padding:clamp(16px,1.7vw,22px);display:flex;flex-direction:column;gap:9px;}
+.carte-infos .sur{color:rgba(237,237,234,.72);}
+.carte-infos h2{font-size:clamp(21px,2.3vw,31px);line-height:1.04;font-weight:400;
+  font-family:'Inter',sans-serif;letter-spacing:-.02em;}
+.carte-infos .boutons{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;margin-top:6px;}
+.carte-infos .btn{padding:11px 17px;font-size:11px;letter-spacing:.06em;}
+@media(max-width:760px){
+  .carte-infos{left:clamp(14px,2.6vw,34px);width:auto;min-width:0;}
+  .carte-infos .boutons .btn{flex:1;text-align:center;padding:12px 10px;}
+  /* La carte occupe toute la largeur en bas : le produit se place AU-DESSUS d'elle,
+     sinon il disparait derriere. Pas de decalage a gauche non plus. */
+  .visuel{inset:0 0 164px 0;}
+  .diapo.vetement .visuel{place-items:center;}
+  .diapo.vetement .visuel img{max-height:94%;margin-bottom:0;}
+  .visuel img{max-width:88%;}
+  .fond-sigle{left:50%;top:46%;width:104%;}
+  .sigle-3d{left:50%;top:46%;width:124%;}
+}
+
+/* fleches et progression */
+.fleches{position:absolute;left:clamp(14px,2.6vw,34px);bottom:clamp(14px,2.6vw,34px);
+  display:flex;gap:8px;z-index:5;}
+.fleches button{width:38px;height:38px;border:1px solid rgba(255,255,255,.2);border-radius:50%;
+  display:grid;place-items:center;transition:var(--tr);color:var(--craie);
+  background:rgba(32,32,36,.6);backdrop-filter:blur(14px);}
+.fleches button:hover{background:var(--craie);color:#000;border-color:var(--craie);}
+.fleches svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;}
+@media(max-width:760px){.fleches{display:none;}}
+
+.progression{position:absolute;left:0;right:0;bottom:0;height:2px;background:rgba(255,255,255,.1);z-index:6;}
+.progression span{display:block;height:100%;width:0;background:var(--craie);}
+
+.etat-vide{display:grid;place-items:center;height:100%;color:var(--gris-s);font-size:14px;padding:30px;text-align:center;}
+
+/* =============== categories =============== */
+.cats{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(12px,1.6vw,20px);}
+@media(max-width:860px){.cats{grid-template-columns:1fr 1fr;}}
+.cat{position:relative;border-radius:var(--r);border:1px solid var(--ligne);padding:26px 22px;min-height:150px;
+  display:flex;flex-direction:column;justify-content:flex-end;gap:5px;transition:var(--tr);}
+.cat:hover{background:var(--carte);}
+.cat .n{font-size:11px;letter-spacing:.16em;color:var(--gris);}
+
+/* =============== a propos =============== */
+.apropos{display:grid;grid-template-columns:.85fr 1.15fr;gap:clamp(26px,5vw,72px);align-items:start;}
+@media(max-width:880px){.apropos{grid-template-columns:1fr;gap:20px;}}
+.apropos p{font-size:16px;line-height:1.8;color:var(--gris);max-width:58ch;}
+.apropos p + p{margin-top:17px;}
+.apropos .note{margin-top:26px;padding-left:16px;border-left:1px solid var(--ligne);
+  font-size:14px;line-height:1.7;color:var(--gris);}
+.chiffres{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:38px;}
+@media(max-width:560px){.chiffres{grid-template-columns:1fr;}}
+.chiffre{border-top:1px solid var(--ligne);padding-top:14px;}
+.chiffre b{display:block;font-family:'Anton',sans-serif;font-size:clamp(26px,3vw,38px);
+  line-height:1;margin-bottom:6px;}
+.chiffre span{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--gris);}
+
+/* =============== contact =============== */
+.contact{display:grid;grid-template-columns:1fr auto;gap:clamp(24px,4vw,56px);align-items:end;}
+@media(max-width:760px){.contact{grid-template-columns:1fr;align-items:start;gap:26px;}}
+.courriel{display:inline-block;font-family:'Anton',sans-serif;text-transform:none;
+  font-size:clamp(20px,3.4vw,44px);line-height:1.1;letter-spacing:.005em;
+  border-bottom:2px solid currentColor;padding-bottom:4px;transition:opacity .2s;word-break:break-word;}
+.courriel:hover{opacity:.6;}
+.reseaux{display:flex;gap:9px;flex-wrap:wrap;}
+.reseaux a{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;
+  border:1px solid var(--ligne);border-radius:var(--r);font-size:12px;
+  letter-spacing:.1em;text-transform:uppercase;transition:var(--tr);white-space:nowrap;}
+.reseaux a:hover{background:var(--encre);color:var(--papier);border-color:var(--encre);}
+.sombre .reseaux a:hover{background:var(--craie);color:var(--noir);border-color:var(--craie);}
+
+/* =============== projets =============== */
+.projets{display:grid;grid-template-columns:1fr 1fr;gap:clamp(16px,2.4vw,26px);}
+@media(max-width:860px){.projets{grid-template-columns:1fr;}}
+.projet{padding:clamp(28px,4vw,52px);border-radius:var(--r);border:1px solid var(--ligne);background:var(--carte);
+  min-height:260px;display:flex;flex-direction:column;justify-content:flex-end;transition:var(--tr);}
+.projet:hover{border-color:rgba(255,255,255,.3);}
+.projet p{font-size:14.5px;line-height:1.7;color:var(--gris);margin-top:12px;max-width:42ch;}
+.projet .t3{margin-top:12px;}
+
+
+/* ---- apercu temporaire : a retirer quand les photos seront detourees ---- */
+.apercu{position:fixed;right:16px;bottom:16px;z-index:200;display:flex;align-items:center;gap:10px;
+  background:rgba(16,16,18,.93);border:1px solid rgba(255,255,255,.2);border-radius:999px;
+  padding:9px 10px 9px 16px;backdrop-filter:blur(16px);color:#EDEDEA;font-size:12px;white-space:nowrap;}
+.apercu button{border:1px solid rgba(255,255,255,.26);border-radius:999px;padding:6px 13px;
+  font-size:11.5px;transition:.2s;}
+.apercu button[aria-pressed="true"]{background:#EDEDEA;color:#111;border-color:#EDEDEA;}
+@media(max-width:620px){.apercu em{display:none;}}
+</style>
+</head>
+<body>
+
+<nav data-oz-nav></nav>
+
+<!-- ======================= LA VITRINE ======================= -->
+<section class="vitrine sombre" aria-roledescription="carrousel" aria-label="Produits Ozeil">
+ <div class="panneau-scene">
+  <div class="sigle-3d" id="sigle3d" aria-hidden="true"></div>
+  <div class="scene" id="scene" style="position:absolute;inset:0">
+    <div class="etat-vide" id="chargement">Chargement du catalogue…</div>
+  </div>
+  <div class="progression"><span id="ligne"></span></div>
+  <div class="fleches" id="fleches" hidden>
+    <button type="button" id="prec" aria-label="Produit précédent">
+      <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <button type="button" id="suiv" aria-label="Produit suivant">
+      <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
+  </div>
+ </div>
+</section>
+
+
+<!-- ======================= CATÉGORIES ======================= -->
+<section class="clair sec" style="padding-bottom:0">
+  <div class="wrap">
+    <div class="entete monte">
+      <h2 class="titre t2">Par pièce</h2>
+      <a class="sur" href="/v2/boutique" style="border-bottom:1px solid currentColor;padding-bottom:3px">Tout voir</a>
+    </div>
+    <div class="cats monte" id="cats"></div>
+  </div>
+</section>
+
+<!-- ======================= UNE SÉLECTION ======================= -->
+<section class="clair sec" style="padding-top:clamp(44px,5vw,70px)">
+  <div class="wrap">
+    <div class="entete monte">
+      <h2 class="titre t2">Une sélection</h2>
+      <p class="sur" id="compte"></p>
+    </div>
+    <ul class="grille" id="grille"></ul>
+    <div class="monte" style="margin-top:clamp(30px,4vw,48px);text-align:center">
+      <a class="btn" href="/v2/boutique">Voir toute la boutique</a>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= PROJETS ======================= -->
+<section class="sombre sec">
+  <div class="wrap">
+    <div class="entete monte">
+      <h2 class="titre t2">Les projets</h2>
+      <p class="sur">Ce qu'on fait en dehors des vêtements</p>
+    </div>
+    <div class="projets">
+      <a class="projet monte" href="/the-switch">
+        <p class="sur">01 — en cours</p>
+        <h3 class="titre t3 chrome">The Switch</h3>
+        <p>Un hoodie offert à un inconnu, qui se prend en photo puis le passe à quelqu'un d'autre. Le mur du voyage grandit à chaque main.</p>
+      </a>
+      <a class="projet monte" href="/projet-laura">
+        <p class="sur">02 — en continu</p>
+        <h3 class="titre t3 chrome">Projet Laura</h3>
+        <p>Un design unique, offert à une personne choisie pour représenter la marque. Pas de commande, pas de contrepartie.</p>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= À PROPOS ======================= -->
+<section class="clair sec" id="la-marque" style="padding-bottom:0;scroll-margin-top:var(--nav-h)">
+  <div class="wrap">
+    <div class="entete monte">
+      <h2 class="titre t2">La marque</h2>
+      <p class="sur">Montréal, Québec</p>
+    </div>
+    <div class="apropos">
+      <p class="sur monte" style="padding-top:6px">Depuis le début</p>
+      <div class="monte">
+        <p>J'ai créé Ozeil à l'origine pour vendre des vêtements à mon effigie. Vu le nombre d'abonnés
+           que j'avais à l'époque, ce genre de vêtements ne se vendait pas très bien. On a donc commencé
+           à introduire des designs un peu différents, de plus en plus, jusqu'à ce que la marque devienne
+           une vraie boutique de vêtements variés.</p>
+        <p>On est maintenant deux à faire vivre Ozeil et à créer encore plus de designs.</p>
+        <p class="note">Nos prix peuvent sembler élevés, mais ce sont les plus bas qu'on peut offrir
+           pour la qualité de nos vêtements.</p>
+        <div class="chiffres">
+          <div class="chiffre"><b id="nbPieces">—</b><span>pièces en vente</span></div>
+          <div class="chiffre"><b>2</b><span>personnes derrière</span></div>
+          <div class="chiffre"><b>0</b><span>stock, imprimé à la demande</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= CONTACT ======================= -->
+<section class="clair sec" style="padding-top:clamp(44px,5vw,70px)">
+  <div class="wrap">
+    <div class="entete monte">
+      <h2 class="titre t2">Nous écrire</h2>
+      <p class="sur">On répond nous-mêmes</p>
+    </div>
+    <div class="contact monte">
+      <div>
+        <a class="courriel" href="mailto:ozeil.proff@gmail.com">ozeil.proff@gmail.com</a>
+        <p class="corps" style="margin-top:18px">Une question sur une taille, une commande, une
+           collaboration&nbsp;? Écris-nous directement, c'est nous qui lisons.</p>
+      </div>
+      <div class="reseaux">
+        <a href="https://www.instagram.com/ozeil_officiel/" target="_blank" rel="noopener">Instagram</a>
+        <a href="https://www.tiktok.com/@ozeil_officiel" target="_blank" rel="noopener">TikTok</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+
+
+<!-- apercu temporaire : a retirer quand les photos seront detourees -->
+<div class="apercu">
+  <em>Aucune photo n'est détourée</em>
+  <button type="button" id="bApercu" aria-pressed="false">Voir l'effet</button>
+</div>
+
+<footer data-oz-pied></footer>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+} }
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="/supabase-client.js"></script>
+<script src="/v2/ozeil.js"></script>
+<script>
+(async function () {
+  'use strict';
+  var oz = window.ozeil;
+  var DUREE = 6500;                 // temps d'affichage d'une diapositive
+  var MAX = 6;                      // nombre de diapositives
+
+  var scene = document.getElementById('scene');
+  var chargement = document.getElementById('chargement');
+
+  var res = await oz.produits();
+  if (res.erreur || !res.liste.length) {
+    chargement.textContent = res.erreur
+      ? "Le catalogue n'a pas pu être chargé."
+      : "Aucun produit pour le moment.";
+    return;
+  }
+
+  var tous = res.liste;
+  var enVente = tous.filter(oz.enVente);
+
+
+  // --- choix des diapositives : les vedettes, puis les mieux photographiées, puis les récentes
+  var note = function (p) {
+    return (p.featured_slot ? 100 : 0) + Math.min((p.gallery_urls || []).length, 6) * 5;
+  };
+  var vedettes = enVente.slice().sort(function (a, b) { return note(b) - note(a); }).slice(0, MAX);
+
+  // --- construction
+  scene.innerHTML = '';
+  vedettes.forEach(function (p, i) {
+    var d = document.createElement('article');
+    var VETEMENTS = ['hoodie', 'tshirt', 'manche_longue', 'camisole', 'maillot'];
+    d.className = 'diapo' + (i === 0 ? ' active' : '') +
+      (VETEMENTS.indexOf(p.category) >= 0 ? ' vetement' : '');
+    d.setAttribute('aria-roledescription', 'diapositive');
+    d.setAttribute('aria-label', (i + 1) + ' sur ' + vedettes.length);
+    var etiq = [oz.CATEGORIES[p.category] || p.category,
+                p.featured_slot === 'meilleur_vendeur' ? 'Meilleur vendeur' : null]
+               .filter(Boolean).join(' · ');
+    d.innerHTML =
+      '<svg class="fond-sigle" aria-hidden="true"><use href="#oz-sigle"/></svg>' +
+      '<div class="visuel">' +
+        '<img src="' + p.image_url + '" alt="' + (p.title || '').replace(/"/g, '&quot;') + '" loading="' + (i ? 'lazy' : 'eager') + '">' +
+      '</div>' +
+      '<div class="carte-infos">' +
+        '<p class="sur">' + etiq + '</p>' +
+        '<h2>' + (p.title || '') + '</h2>' +
+        '<div class="boutons">' +
+          (p.printify_url ? '<a class="btn" href="' + p.printify_url + '" target="_blank" rel="noopener">Commander</a>' : '') +
+          '<a class="btn vide" href="/v2/boutique">Voir la boutique</a>' +
+        '</div>' +
+      '</div>';
+    scene.appendChild(d);
+
+  });
+
+  var diapos = [].slice.call(scene.querySelectorAll('.diapo'));
+  var ligne = document.getElementById('ligne');
+  var courant = 0, minuteur = null;
+  var douce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function jauge(i, lance) {
+    ligne.style.transition = 'none';
+    ligne.style.width = '0';
+    if (!lance) return;
+    requestAnimationFrame(function () {
+      ligne.style.transition = 'width ' + DUREE + 'ms linear';
+      ligne.style.width = '100%';
+    });
+  }
+
+  function va(i, manuel) {
+    if (i === courant && !manuel) return;
+    diapos[courant].classList.remove('active');
+    jauge(courant, false);
+    courant = (i + diapos.length) % diapos.length;
+    diapos[courant].classList.add('active');
+    if (!douce) { jauge(courant, true); relance(); }
+  }
+
+  function relance() {
+    clearTimeout(minuteur);
+    minuteur = setTimeout(function () { va(courant + 1); }, DUREE);
+  }
+  function arrete() { clearTimeout(minuteur); jauge(courant, false); }
+
+  if (diapos.length > 1) {
+    document.getElementById('fleches').hidden = false;
+    document.getElementById('prec').addEventListener('click', function () { va(courant - 1, true); });
+    document.getElementById('suiv').addEventListener('click', function () { va(courant + 1, true); });
+
+    if (!douce) {
+      jauge(0, true);
+      relance();
+      var vitrine = document.querySelector('.vitrine');
+      vitrine.addEventListener('mouseenter', arrete);
+      vitrine.addEventListener('mouseleave', function () { jauge(courant, true); relance(); });
+      vitrine.addEventListener('focusin', arrete);
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) arrete(); else { jauge(courant, true); relance(); }
+      });
+    }
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowLeft') va(courant - 1, true);
+      if (e.key === 'ArrowRight') va(courant + 1, true);
+    });
+
+    // glissement au doigt
+    var x0 = null;
+    scene.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; arrete(); }, { passive: true });
+    scene.addEventListener('touchend', function (e) {
+      if (x0 === null) return;
+      var dx = e.changedTouches[0].clientX - x0;
+      if (Math.abs(dx) > 45) va(courant + (dx < 0 ? 1 : -1), true);
+      else if (!douce) { jauge(courant, true); relance(); }
+      x0 = null;
+    });
+  }
+
+  // ---------- categories ----------
+  var ordre = ['hoodie', 'tshirt', 'manche_longue', 'accessoire', 'camisole', 'maillot'];
+  var comptes = {};
+  enVente.forEach(function (p) { if (p.category) comptes[p.category] = (comptes[p.category] || 0) + 1; });
+  document.getElementById('cats').innerHTML = ordre
+    .filter(function (c) { return comptes[c]; })
+    .slice(0, 4)
+    .map(function (c) {
+      return '<a class="cat" href="/v2/boutique?cat=' + c + '">' +
+        '<span class="n">' + comptes[c] + (comptes[c] > 1 ? ' pièces' : ' pièce') + '</span>' +
+        '<span class="titre t3">' + oz.CATEGORIES[c] + '</span></a>';
+    }).join('');
+
+  // ---------- une selection, pas tout le catalogue ----------
+  // On ecarte ce qui vient de passer dans la vitrine : l'accueil montre ainsi
+  // plus de pieces differentes, et la boutique garde son role de catalogue complet.
+  var dejaVus = {};
+  vedettes.forEach(function (p) { dejaVus[p.id] = true; });
+  var selection = enVente.filter(function (p) { return !dejaVus[p.id]; })
+                         .concat(enVente.filter(function (p) { return dejaVus[p.id]; }))
+                         .slice(0, 8);
+
+  document.getElementById('compte').textContent = enVente.length + ' pièces au total';
+  document.getElementById('nbPieces').textContent = enVente.length;
+  document.getElementById('grille').innerHTML = selection.map(function (p) {
+    return '<li><a class="carte" href="' + (p.printify_url || '/v2/boutique') + '"' +
+      (p.printify_url ? ' target="_blank" rel="noopener"' : '') + '>' +
+      '<div class="ph"><img src="' + p.image_url + '" alt="' + (p.title || '').replace(/"/g, '&quot;') + '" loading="lazy"></div>' +
+      '<h3>' + (p.title || '') + '</h3><p class="prix">' + oz.prix(p.price) + '</p></a></li>';
+  }).join('');
+
+  oz.poseMontee();
+})();
+
+
+// ---- apercu temporaire de l'effet detoure ----
+(function () {
+  var b = document.getElementById('bApercu');
+  if (!b) return;
+  var TEMOIN = '/images/tshirt-nouveaute.png';   // image du site, vraiment detouree
+  var original = new WeakMap();
+  b.addEventListener('click', function () {
+    var on = b.getAttribute('aria-pressed') !== 'true';
+    b.setAttribute('aria-pressed', String(on));
+    b.textContent = on ? 'Revenir aux vraies' : "Voir l'effet";
+    document.querySelectorAll('.diapo').forEach(function (d) {
+      var img = d.querySelector('.visuel img');
+      var vis = d.querySelector('.visuel');
+      if (on) {
+        if (!original.has(img)) original.set(img, { src: img.src });
+        img.src = TEMOIN;
+      } else {
+        var o = original.get(img);
+        if (o) img.src = o.src;
+      }
+    });
+  });
+})();
+</script>
+
+
+<script type="module">
+// ===== le sigle Ozeil en volume, derriere le produit =====
+import * as THREE from 'three';
+import { SVGLoader } from 'three/addons/loaders/SVGLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+// Un script type="module" est differe : il tourne AVANT DOMContentLoaded,
+// donc avant que ozeil.js n'ait injecte le sprite du sigle. On attend.
+function demarre3d() {
+  var hote = document.getElementById('sigle3d');
+  if (!hote) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;  // le SVG plat reste
+
+  // le sigle vient du meme sprite que partout ailleurs : une seule source
+  var sym = document.getElementById('oz-sigle');
+  if (!sym) return;
+  var svg = sym.outerHTML
+    .replace('<symbol', '<svg xmlns="http://www.w3.org/2000/svg"')
+    .replace('</symbol>', '</svg>');
+
+  var L = hote.clientWidth, H = hote.clientHeight;
+  if (!L || !H) return;
+
+  var rendu;
+  try {
+    rendu = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  } catch (e) { return; }                                   // pas de WebGL : le SVG plat reste
+  rendu.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  rendu.setSize(L, H);
+  rendu.toneMapping = THREE.ACESFilmicToneMapping;
+  rendu.toneMappingExposure = 0.9;
+  rendu.outputColorSpace = THREE.SRGBColorSpace;
+  hote.appendChild(rendu.domElement);
+
+  var scene = new THREE.Scene();
+  var FOV = 26, D = 9;
+  var cam = new THREE.PerspectiveCamera(FOV, L / H, 0.1, 100);
+  cam.position.set(0, 0, D);
+  scene.environment = new THREE.PMREMGenerator(rendu).fromScene(new RoomEnvironment(), 0.04).texture;
+
+  var cle = new THREE.DirectionalLight(0xffffff, 1.5); cle.position.set(-3.2, 4.0, 5.5);
+  var bord = new THREE.DirectionalLight(0xffffff, 1.2); bord.position.set(4.5, -2.0, -3.5);
+  var cote = new THREE.DirectionalLight(0xffffff, 0.9); cote.position.set(-6.0, -1.5, 1.5);
+  scene.add(cle, bord, cote, new THREE.HemisphereLight(0xffffff, 0x2a2a2a, 0.9));
+
+  var matiere = new THREE.MeshPhysicalMaterial({
+    color: 0xffffff, roughness: 0.33, metalness: 0.06,
+    clearcoat: 0.55, clearcoatRoughness: 0.12, envMapIntensity: 1.35
+  });
+
+  var groupe = new THREE.Group();
+  groupe.rotation.x = Math.PI;               // le SVG a l'axe Y vers le bas
+  scene.add(groupe);
+
+  var VB = 5906, boite = new THREE.Box3(), geos = [];
+  new SVGLoader().parse(svg).paths.forEach(function (p) {
+    SVGLoader.createShapes(p).forEach(function (f) {
+      var g = new THREE.ExtrudeGeometry(f, {
+        depth: VB * 0.07, bevelEnabled: true, bevelThickness: 36, bevelSize: 36,
+        bevelSegments: 4, curveSegments: 24
+      });
+      g.computeBoundingBox(); boite.union(g.boundingBox); geos.push(g);
+    });
+  });
+  var c = new THREE.Vector3(); boite.getCenter(c);
+  var t = new THREE.Vector3(); boite.getSize(t);
+  geos.forEach(function (g) {
+    g.translate(-c.x, -c.y, -c.z); g.computeVertexNormals();
+    groupe.add(new THREE.Mesh(g, matiere));
+  });
+
+  // taille : le sigle doit retomber a la taille du SVG plat, soit 1/1,2 de la boite
+  function cadre() {
+    var hVue = 2 * Math.tan(THREE.MathUtils.degToRad(FOV / 2)) * D;
+    var lVue = hVue * cam.aspect;
+    groupe.scale.setScalar((lVue / 1.2) / t.x);
+  }
+  cadre();
+
+  window.addEventListener('resize', function () {
+    var l = hote.clientWidth, h = hote.clientHeight;
+    if (!l || !h) return;
+    rendu.setSize(l, h); cam.aspect = l / h; cam.updateProjectionMatrix(); cadre();
+  });
+
+  var temps = 0, vu = true;
+  new IntersectionObserver(function (e) { vu = e[0].isIntersecting; }).observe(hote);
+  document.addEventListener('visibilitychange', function () { vu = !document.hidden; });
+
+  document.body.classList.add('sigle3d');
+  hote.classList.add('pret');
+
+  (function boucle() {
+    requestAnimationFrame(boucle);
+    if (!vu) return;
+    temps += 0.0032;                                   // mouvement lent
+    groupe.rotation.y = Math.sin(temps) * 0.34;
+    groupe.rotation.x = Math.PI + Math.sin(temps * 0.71) * 0.09;
+    groupe.rotation.z = Math.sin(temps * 0.47) * 0.045;
+    rendu.render(scene, cam);
+  })();
+}
+
+(function attends(n) {
+  if (document.getElementById('oz-sigle')) return demarre3d();
+  if (n > 60) return;                       // ~3 s : on renonce, le SVG plat reste
+  setTimeout(function () { attends(n + 1); }, 50);
+})(0);
+</script>
+
+</body>
+</html>
