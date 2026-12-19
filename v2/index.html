@@ -147,6 +147,59 @@ body.sigle3d .fond-sigle{display:none;}
 .reseaux a:hover{background:var(--encre);color:var(--papier);border-color:var(--encre);}
 .sombre .reseaux a:hover{background:var(--craie);color:var(--noir);border-color:var(--craie);}
 
+/* =============== la vue produit, plein ecran =============== */
+.vue{position:fixed;inset:0;z-index:95;display:none;background:var(--noir);color:var(--craie);
+  --ligne:var(--ligne-s);--gris:var(--gris-s);--carte:var(--noir2);}
+.vue[open]{display:grid;grid-template-columns:1.25fr 1fr;}
+@media(max-width:900px){.vue[open]{grid-template-columns:1fr;grid-template-rows:auto 1fr;overflow:auto;}}
+
+/* ---- cote image ---- */
+.vue-image{position:relative;display:grid;grid-template-columns:auto 1fr;gap:clamp(12px,1.6vw,22px);
+  padding:clamp(18px,2.4vw,34px);min-height:0;background:#060607;}
+@media(max-width:900px){
+  .vue-image{grid-template-columns:1fr;grid-template-rows:1fr auto;height:62svh;}
+  /* la grande image occupe la rangee souple, les miniatures passent dessous */
+  .vue-grande{order:1;}
+  .vue-minis{order:2;}
+}
+.vue-grande{display:grid;place-items:center;min-height:0;overflow:hidden;}
+.vue-grande img{max-width:100%;max-height:100%;width:auto;height:auto;border-radius:var(--r);
+  transition:opacity .25s ease;}
+.vue-minis{display:flex;flex-direction:column;gap:9px;overflow:auto;scrollbar-width:none;}
+.vue-minis::-webkit-scrollbar{display:none;}
+@media(max-width:900px){.vue-minis{flex-direction:row;}}
+.vue-minis button{flex:none;width:clamp(52px,4.6vw,72px);aspect-ratio:1;border-radius:var(--r-s);
+  overflow:hidden;border:1px solid var(--ligne-s);background:var(--noir2);padding:4px;
+  opacity:.5;transition:opacity .25s ease,border-color .25s ease;}
+.vue-minis button:hover{opacity:.85;}
+.vue-minis button[aria-pressed="true"]{opacity:1;border-color:var(--craie);}
+.vue-minis img{width:100%;height:100%;object-fit:contain;}
+
+/* ---- cote texte ---- */
+.vue-infos{display:flex;flex-direction:column;gap:clamp(12px,1.5vw,18px);min-height:0;overflow:auto;
+  padding:clamp(54px,5vw,76px) clamp(26px,3.4vw,54px) clamp(26px,3vw,44px);}
+.vue-infos h2{font-family:'Anton',sans-serif;text-transform:uppercase;letter-spacing:.012em;
+  font-size:clamp(30px,4.2vw,58px);line-height:1;}
+.vue-prix{font-size:clamp(19px,2vw,26px);font-weight:500;}
+.vue-desc{font-size:15px;line-height:1.8;color:var(--gris-s);white-space:pre-line;}
+.vue-formats{display:flex;flex-direction:column;gap:9px;}
+.vue-formats .choix{display:flex;gap:8px;flex-wrap:wrap;}
+.vue-formats button{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;padding:9px 15px;
+  border-radius:999px;border:1px solid var(--ligne-s);color:var(--craie);transition:var(--tr);}
+.vue-formats button:hover{border-color:var(--craie);}
+.vue-formats button[aria-pressed="true"]{background:var(--craie);color:var(--noir);border-color:var(--craie);}
+.vue-actions{margin-top:auto;padding-top:14px;display:flex;gap:10px;flex-wrap:wrap;}
+
+.vue-fermer{position:absolute;right:clamp(14px,2vw,26px);top:clamp(14px,2vw,26px);z-index:3;
+  width:44px;height:44px;display:grid;place-items:center;border-radius:50%;
+  border:1px solid var(--ligne-s);background:rgba(18,18,20,.8);color:var(--craie);
+  backdrop-filter:blur(14px);transition:var(--tr);}
+.vue-fermer:hover{background:var(--craie);color:var(--noir);border-color:var(--craie);}
+.vue-fermer svg{width:16px;height:16px;stroke:currentColor;stroke-width:2;fill:none;}
+
+/* la carte de la selection devient cliquable comme un bouton */
+.grille .carte{text-align:left;width:100%;cursor:pointer;}
+
 /* =============== projets =============== */
 .projets{display:grid;grid-template-columns:1fr 1fr;gap:clamp(16px,2.4vw,26px);}
 @media(max-width:860px){.projets{grid-template-columns:1fr;}}
@@ -291,6 +344,31 @@ body.sigle3d .fond-sigle{display:none;}
 </div>
 
 
+
+<!-- ======================= VUE PRODUIT (accueil seulement) ======================= -->
+<div class="vue sombre" id="vue" role="dialog" aria-modal="true" aria-labelledby="vueNom">
+  <button class="vue-fermer" type="button" id="vueFermer" aria-label="Fermer">
+    <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+  </button>
+  <div class="vue-image">
+    <div class="vue-minis" id="vueMinis"></div>
+    <div class="vue-grande"><img id="vueGrande" src="" alt=""></div>
+  </div>
+  <div class="vue-infos">
+    <p class="sur" id="vueCat"></p>
+    <h2 id="vueNom"></h2>
+    <p class="vue-prix" id="vuePrix"></p>
+    <div class="vue-formats" id="vueFormats" hidden>
+      <p class="sur">Format</p>
+      <div class="choix" id="vueChoix"></div>
+    </div>
+    <p class="vue-desc" id="vueDesc"></p>
+    <div class="vue-actions">
+      <a class="btn" id="vueAchat" href="#" target="_blank" rel="noopener">Commander</a>
+      <a class="btn vide" href="/v2/boutique">Voir la boutique</a>
+    </div>
+  </div>
+</div>
 
 <footer data-oz-pied></footer>
 
@@ -441,22 +519,113 @@ body.sigle3d .fond-sigle{display:none;}
     }).join('');
 
   // ---------- une selection, pas tout le catalogue ----------
-  // On ecarte ce qui vient de passer dans la vitrine : l'accueil montre ainsi
-  // plus de pieces differentes, et la boutique garde son role de catalogue complet.
-  var dejaVus = {};
-  vedettes.forEach(function (p) { dejaVus[p.id] = true; });
-  var selection = oz.tourne(enVente.filter(function (p) { return !dejaVus[p.id]; }), 3)
-                    .concat(enVente.filter(function (p) { return dejaVus[p.id]; }))
-                    .slice(0, 8);
+  // On ne retire plus les produits de la vitrine : ce sont justement ceux qui
+  // ont plusieurs photos, et la selection serait sinon privee de galerie.
+  // La rotation mensuelle suffit a varier ce qui est montre.
+  var selection = oz.tourne(enVente, 3).slice(0, 8);
 
   document.getElementById('compte').textContent = enVente.length + ' pièces au total';
   document.getElementById('nbPieces').textContent = enVente.length;
   document.getElementById('grille').innerHTML = selection.map(function (p) {
-    return '<li><a class="carte" href="' + (p.printify_url || '/v2/boutique') + '"' +
-      (p.printify_url ? ' target="_blank" rel="noopener"' : '') + '>' +
+    return '<li><button class="carte" type="button" data-id="' + p.id + '">' +
       '<div class="ph"><img src="' + p.image_url + '" alt="' + (p.title || '').replace(/"/g, '&quot;') + '" loading="lazy"></div>' +
-      '<h3>' + (p.title || '') + '</h3><p class="prix">' + oz.prix(p.price) + '</p></a></li>';
+      '<h3>' + (p.title || '') + '</h3><p class="prix">' + oz.prix(p.price) +
+        ((p.gallery_urls || []).length ? ' · ' + ((p.gallery_urls || []).length + 1) + ' photos' : '') +
+      '</p></button></li>';
   }).join('');
+
+  // ---------- la vue produit plein ecran ----------
+  var vue = document.getElementById('vue');
+  var vGrande = document.getElementById('vueGrande');
+  var vMinis = document.getElementById('vueMinis');
+  var vAchat = document.getElementById('vueAchat');
+  var vPrix = document.getElementById('vuePrix');
+  var dernierFocus = null;
+
+  function ouvreVue(p) {
+    dernierFocus = document.activeElement;
+    document.getElementById('vueNom').textContent = p.title || '';
+    document.getElementById('vueCat').textContent = oz.CATEGORIES[p.category] || '';
+    document.getElementById('vueDesc').textContent = p.description || '';
+
+    var photos = [p.image_url].concat(p.gallery_urls || []).filter(Boolean);
+    var vu = 0;
+    function montre(i) {
+      vu = (i + photos.length) % photos.length;
+      vGrande.src = photos[vu];
+      [].forEach.call(vMinis.children, function (b, k) {
+        b.setAttribute('aria-pressed', String(k === vu));
+      });
+    }
+    vGrande.alt = p.title || '';
+    vMinis.innerHTML = photos.length > 1 ? photos.map(function (u) {
+      return '<button type="button" aria-pressed="false"><img src="' + u + '" alt=""></button>';
+    }).join('') : '';
+    vMinis.onclick = function (e) {
+      var b = e.target.closest('button');
+      if (b) montre([].indexOf.call(vMinis.children, b));
+    };
+    montre(0);
+    vue.__photos = photos;
+    vue.__montre = montre;
+    vue.__vu = function () { return vu; };
+
+    // formats : le produit de base, puis ses declinaisons
+    var vars = (p.variants || []).filter(function (v) { return v.label && v.printify_url; });
+    var zone = document.getElementById('vueFormats');
+    var choix = document.getElementById('vueChoix');
+    function pose(prix, lien) {
+      vPrix.textContent = oz.prix(prix);
+      vAchat.hidden = !lien;
+      if (lien) vAchat.href = lien;
+    }
+    if (vars.length) {
+      var liste = [{ label: oz.CATEGORIES[p.category] || 'Standard', price: p.price, printify_url: p.printify_url }]
+        .concat(vars.map(function (v) {
+          return { label: v.label, price: (v.price != null ? v.price : p.price), printify_url: v.printify_url };
+        }));
+      zone.hidden = false;
+      choix.innerHTML = liste.map(function (c, i) {
+        return '<button type="button" aria-pressed="' + (i === 0) + '">' + c.label + '</button>';
+      }).join('');
+      choix.onclick = function (e) {
+        var b = e.target.closest('button'); if (!b) return;
+        var i = [].indexOf.call(choix.children, b);
+        [].forEach.call(choix.children, function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+        pose(liste[i].price, liste[i].printify_url);
+      };
+      pose(liste[0].price, liste[0].printify_url);
+    } else {
+      zone.hidden = true;
+      pose(p.price, p.printify_url);
+    }
+
+    vue.setAttribute('open', '');
+    document.body.style.overflow = 'hidden';
+    document.getElementById('vueFermer').focus();
+  }
+
+  function fermeVue() {
+    vue.removeAttribute('open');
+    document.body.style.overflow = '';
+    if (dernierFocus) dernierFocus.focus();
+  }
+
+  document.getElementById('grille').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-id]'); if (!b) return;
+    var p = enVente.find(function (x) { return x.id === b.dataset.id; });
+    if (p) ouvreVue(p);
+  });
+  document.getElementById('vueFermer').addEventListener('click', fermeVue);
+  document.addEventListener('keydown', function (e) {
+    if (!vue.hasAttribute('open')) return;
+    if (e.key === 'Escape') fermeVue();
+    // les fleches font defiler les photos
+    if (vue.__photos && vue.__photos.length > 1) {
+      if (e.key === 'ArrowLeft') vue.__montre(vue.__vu() - 1);
+      if (e.key === 'ArrowRight') vue.__montre(vue.__vu() + 1);
+    }
+  });
 
   oz.poseMontee();
 })();
