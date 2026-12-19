@@ -26,16 +26,12 @@
   }
 
   // ---------- 2. navigation et pied de page ----------
-  // The Switch et Projet Laura ne vivent pas dans la barre : on y accede autrement.
-  // À propos attend sa page : affiche sans lien pour l'instant.
+  // Deux entrees, pas plus. The Switch, Projet Laura et la marque vivent dans le pied de page.
   var LIENS = [
-    { t: 'Boutique', h: '/v2/boutique' },
-    { t: 'À propos', h: null }
+    { t: 'Accueil', h: '/v2/' },
+    { t: 'Boutique', h: '/v2/boutique' }
   ];
-  function lien(l, classe) {
-    return l.h ? '<a href="' + l.h + '"' + (classe ? ' class="' + classe + '"' : '') + '>' + l.t + '</a>'
-               : '<span class="attente' + (classe ? ' ' + classe : '') + '">' + l.t + '</span>';
-  }
+  function lien(l) { return '<a href="' + l.h + '">' + l.t + '</a>'; }
 
   function poseNav() {
     var n = document.querySelector('[data-oz-nav]');
@@ -43,7 +39,8 @@
     n.className = 'nav';
     n.innerHTML =
       '<div class="in">' +
-        '<ul>' + LIENS.map(function (l) { return '<li>' + lien(l) + '</li>'; }).join('') + '</ul>' +
+        '<ul>' + LIENS.map(function (l) { return '<li>' + lien(l) + '</li>'; }).join('') +
+           '<span class="glisseur" aria-hidden="true"></span></ul>' +
         '<a class="marque" href="/v2/" aria-label="Ozeil, accueil">' +
           '<svg class="lock"><use href="#oz-lock"/></svg>' +
           '<svg class="sigle"><use href="#oz-sigle"/></svg>' +
@@ -54,6 +51,45 @@
             'aria-label="Menu"><span></span></button>' +
         '</div>' +
       '</div>';
+
+    // ---- le reperage glissant ----
+    // Un parallelogramme penche a 12 degres suit le lien survole et revient
+    // se poser sur la page courante. C'est la barre qui reagit, pas un clic cache.
+    var ul = n.querySelector('ul');
+    var glisseur = ul.querySelector('.glisseur');
+    var ici = ul.querySelector('a[href="' + location.pathname.replace(/index\.html$/, '') + '"]')
+           || ul.querySelector('a[href="' + location.pathname + '"]');
+    if (ici) ici.classList.add('ici');
+
+    function pose(a, doux) {
+      [].forEach.call(ul.querySelectorAll('a'), function (x) { x.classList.toggle('vise', x === a); });
+      if (!a) { glisseur.style.opacity = '0'; return; }
+      var r = a.getBoundingClientRect(), ru = ul.getBoundingClientRect();
+      glisseur.style.transition = doux ? '' : 'none';
+      glisseur.style.opacity = '1';
+      glisseur.style.width = r.width + 'px';
+      glisseur.style.transform = 'translateX(' + (r.left - ru.left) + 'px) skewX(-12deg)';
+      if (!doux) requestAnimationFrame(function () { glisseur.style.transition = ''; });
+    }
+    pose(ici, false);
+    ul.addEventListener('pointerover', function (e) {
+      var a = e.target.closest('a'); if (a) pose(a, true);
+    });
+    ul.addEventListener('pointerleave', function () { pose(ici, true); });
+    window.addEventListener('resize', function () { pose(ici, false); });
+
+    // ---- la barre se resserre au defilement ----
+    var reduite = false;
+    function auDefilement() {
+      var doit = window.scrollY > 40;
+      if (doit === reduite) return;
+      reduite = doit;
+      n.classList.toggle('reduite', doit);
+      // la largeur change : le repere doit suivre
+      setTimeout(function () { pose(ici, true); }, 420);
+    }
+    window.addEventListener('scroll', auDefilement, { passive: true });
+    auDefilement();
 
     // le volet du telephone, construit a partir des memes liens
     var volet = document.createElement('div');

@@ -73,13 +73,20 @@ ul,ol{list-style:none;}
 /* La barre flotte et ses deux bouts sont coupes a 12 degres : l'angle exact
    du sigle et du mot-logo. 12 deg sur 54 px de haut = 11,5 px de decalage. */
 body{padding-top:var(--nav-espace);}
-.nav{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:60;
-  width:min(1300px,94vw);height:54px;background:rgba(18,18,20,.84);
+.nav{--h:54px;--biais:11.5px;
+  position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:60;
+  width:min(1300px,94vw);height:var(--h);background:rgba(18,18,20,.84);
   backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);color:var(--craie);
-  -webkit-clip-path:polygon(11.5px 0,100% 0,calc(100% - 11.5px) 100%,0 100%);
-  clip-path:polygon(11.5px 0,100% 0,calc(100% - 11.5px) 100%,0 100%);}
-.nav .in{position:relative;width:auto;height:54px;margin:0;padding:0 32px;
-  display:flex;align-items:center;justify-content:space-between;gap:20px;}
+  -webkit-clip-path:polygon(var(--biais) 0,100% 0,calc(100% - var(--biais)) 100%,0 100%);
+  clip-path:polygon(var(--biais) 0,100% 0,calc(100% - var(--biais)) 100%,0 100%);
+  transition:width .5s cubic-bezier(.2,.7,.25,1),height .5s cubic-bezier(.2,.7,.25,1),
+             background .4s ease,top .4s ease;}
+/* au defilement la barre se resserre autour de son contenu */
+.nav.reduite{--h:44px;--biais:9.4px;top:10px;width:min(620px,92vw);
+  background:rgba(18,18,20,.93);}
+.nav .in{position:relative;width:auto;height:var(--h);margin:0;padding:0 clamp(18px,2.4vw,32px);
+  display:flex;align-items:center;justify-content:space-between;gap:20px;
+  transition:padding .5s cubic-bezier(.2,.7,.25,1);}
 /* le sigle est centre sur la barre, pas pousse par les colonnes */
 .nav .marque{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
   display:flex;align-items:center;}
@@ -88,13 +95,21 @@ body{padding-top:var(--nav-espace);}
 .nav .lock{height:22px;width:auto;aspect-ratio:17056 / 2989;flex:none;display:block;}
 .nav .sigle{height:24px;width:auto;aspect-ratio:5020 / 2820;flex:none;display:none;}
 .nav ul{display:flex;gap:28px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;}
-.nav ul a{position:relative;transition:opacity .2s;}
-.nav ul a::after{content:"";position:absolute;left:-4px;right:-4px;bottom:-7px;height:2px;
-  background:currentColor;transform:skewX(-12deg) scaleX(0);transform-origin:left;
-  transition:transform .3s cubic-bezier(.2,.7,.25,1);}
-.nav ul a:hover::after{transform:skewX(-12deg) scaleX(1);}
-.nav .marque{transition:opacity .2s;}
-.nav .marque:hover{opacity:.62;}
+.nav ul{position:relative;}
+.nav ul a{position:relative;z-index:1;padding:7px 13px;display:block;
+  transition:color .28s ease;}
+/* La couleur est posee par le meme code que le repere : sans ca, un ecran
+   tactile deplacerait le bloc blanc sans noircir le texte, qui disparaitrait. */
+.nav ul a.vise{color:var(--noir);}
+/* le repere : un parallelogramme a 12 degres qui glisse d'un lien a l'autre */
+.glisseur{position:absolute;left:0;top:50%;height:30px;margin-top:-15px;width:0;opacity:0;
+  background:var(--craie);border-radius:2px;pointer-events:none;z-index:0;
+  transition:transform .42s cubic-bezier(.2,.75,.25,1),width .42s cubic-bezier(.2,.75,.25,1),
+             opacity .3s ease;}
+.nav ul{gap:4px;}
+.nav .marque{transition:transform .4s cubic-bezier(.2,.7,.25,1),opacity .2s;}
+.nav .marque:hover{transform:translate(-50%,-50%) scale(1.09);}
+.nav.reduite .marque .lock{height:19px;}
 .nav .fin{display:flex;align-items:center;gap:18px;font-size:12px;
   letter-spacing:.14em;text-transform:uppercase;}
 .burger{display:none;width:38px;height:38px;place-items:center;flex:none;}
