@@ -78,18 +78,34 @@
     ul.addEventListener('pointerleave', function () { pose(ici, true); });
     window.addEventListener('resize', function () { pose(ici, false); });
 
-    // ---- la barre se resserre au defilement ----
+    // ---- la barre se retracte dans le sigle au defilement ----
     var reduite = false;
     function auDefilement() {
       var doit = window.scrollY > 40;
       if (doit === reduite) return;
       reduite = doit;
       n.classList.toggle('reduite', doit);
-      // la largeur change : le repere doit suivre
-      setTimeout(function () { pose(ici, true); }, 420);
     }
     window.addEventListener('scroll', auDefilement, { passive: true });
     auDefilement();
+
+    // La largeur de la barre s'anime : tant qu'elle bouge, les liens n'ont pas
+    // leur place definitive. On repose le repere a chaque trame de la transition,
+    // sinon il atterrit a cote.
+    var suivi = null;
+    function suisLaLargeur() {
+      cancelAnimationFrame(suivi);
+      var fin = performance.now() + 700;
+      (function trame() {
+        pose(ul.querySelector('a.vise') || ici, false);
+        if (performance.now() < fin) suivi = requestAnimationFrame(trame);
+      })();
+    }
+    n.addEventListener('pointerenter', suisLaLargeur);
+    n.addEventListener('pointerleave', suisLaLargeur);
+    window.addEventListener('scroll', function () {
+      if (Math.abs(window.scrollY - 40) < 120) suisLaLargeur();
+    }, { passive: true });
 
     // le volet du telephone, construit a partir des memes liens
     var volet = document.createElement('div');
