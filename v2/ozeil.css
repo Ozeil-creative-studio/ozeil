@@ -52,10 +52,10 @@ ul,ol{list-style:none;}
 .sec[data-forme]::before{content:'';position:absolute;z-index:0;pointer-events:none;
   top:var(--f-haut,auto);right:var(--f-droite,auto);
   bottom:var(--f-bas,auto);left:var(--f-gauche,auto);
-  width:var(--f-large,76%);aspect-ratio:2416.35 / 995.73;
+  width:var(--f-large,76%);aspect-ratio:var(--f-ratio,2416.35 / 995.73);
   background:currentColor;opacity:var(--f-opacite,.045);
-  -webkit-mask:url('/v2/ozeil-element.svg') center/contain no-repeat;
-  mask:url('/v2/ozeil-element.svg') center/contain no-repeat;
+  -webkit-mask:var(--f-forme,url('/v2/ozeil-element.svg')) center/contain no-repeat;
+  mask:var(--f-forme,url('/v2/ozeil-element.svg')) center/contain no-repeat;
   transform:rotate(var(--f-angle,0deg));}
 .sec[data-forme] > .wrap{position:relative;z-index:1;}
 @media(max-width:760px){.sec[data-forme]::before{width:var(--f-large-mob,128%);}}
