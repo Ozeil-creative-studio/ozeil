@@ -164,7 +164,7 @@
       rang = Number(localStorage.getItem('ozeil-chargement')) || 0;
       localStorage.setItem('ozeil-chargement', (rang + 1) % 2);
     } catch (e) {}
-    if (rang) style.textContent += '.ozl-piece,.ozl-ecart{animation-delay:-' + (BOUCLE / 2) + 's;}';
+    if (rang) style.textContent += '.ozl div{animation-delay:-' + (BOUCLE / 2) + 's!important;}';
 
     el.innerHTML = '<div class="ozl-incline">' +
       '<div class="ozl-piece ozl-point">' + relief(FORME, 'matrix(1.313223,0,0,.932973,-2892.95917,-8.003053)') + '</div>' +
