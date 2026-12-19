@@ -253,15 +253,6 @@ a.projet:hover::before{transform:scale(1.05);opacity:.2;}
   padding:5px 11px;border:1px solid var(--ligne);border-radius:999px;color:var(--gris);}
 
 
-/* ---- apercu temporaire : a retirer quand les photos seront detourees ---- */
-.apercu{position:fixed;right:16px;bottom:16px;z-index:200;display:flex;align-items:center;gap:10px;
-  background:rgba(16,16,18,.93);border:1px solid rgba(255,255,255,.2);border-radius:999px;
-  padding:9px 10px 9px 16px;backdrop-filter:blur(16px);color:#EDEDEA;font-size:12px;white-space:nowrap;}
-.apercu button{border:1px solid rgba(255,255,255,.26);border-radius:999px;padding:6px 13px;
-  font-size:11.5px;transition:.2s;}
-.apercu button[aria-pressed="true"]{background:#EDEDEA;color:#111;border-color:#EDEDEA;}
-@media(max-width:620px){.apercu em{display:none;}}
-
 </style>
 </head>
 <body>
@@ -395,14 +386,6 @@ a.projet:hover::before{transform:scale(1.05);opacity:.2;}
   </div>
 </section>
 
-
-
-
-<!-- apercu temporaire : a retirer quand les photos seront detourees -->
-<div class="apercu">
-  <em>Aucune photo n'est détourée</em>
-  <button type="button" id="bApercu" aria-pressed="false">Voir l'effet</button>
-</div>
 
 
 
@@ -698,30 +681,6 @@ a.projet:hover::before{transform:scale(1.05);opacity:.2;}
 })();
 
 
-// ---- apercu temporaire de l'effet detoure ----
-(function () {
-  var b = document.getElementById('bApercu');
-  if (!b) return;
-  var TEMOIN = '/images/tshirt-nouveaute.png';   // image du site, vraiment detouree
-  var original = new WeakMap();
-  b.addEventListener('click', function () {
-    var on = b.getAttribute('aria-pressed') !== 'true';
-    b.setAttribute('aria-pressed', String(on));
-    b.textContent = on ? 'Revenir aux vraies' : "Voir l'effet";
-    document.querySelectorAll('.diapo').forEach(function (d) {
-      var img = d.querySelector('.visuel img');
-      var vis = d.querySelector('.visuel');
-      if (on) {
-        if (!original.has(img)) original.set(img, { src: img.src });
-        img.src = TEMOIN;
-      } else {
-        var o = original.get(img);
-        if (o) img.src = o.src;
-      }
-    });
-  });
-
-})();
 </script>
 
 
