@@ -30,10 +30,6 @@
     { t: 'Accueil', h: '/v2/' },
     { t: 'Boutique', h: '/v2/boutique' }
   ];
-  var AILLEURS = [
-    { t: 'The Switch', h: '/the-switch' },
-    { t: 'Projet Laura', h: '/projet-laura' }
-  ];
 
   function poseNav() {
     var hote = document.querySelector('[data-oz-nav]');
@@ -55,7 +51,7 @@
       '<div class="menu-panneau">' +
         '<div class="menu-trait"></div>' +
         '<nav class="menu-liens">' +
-          LIENS.concat(AILLEURS).map(function (l, i) {
+          LIENS.map(function (l, i) {
             return '<a href="' + l.h + '" style="--i:' + i + '">' +
                      '<i>' + String(i + 1).padStart(2, '0') + '</i>' +
                      '<span>' + l.t + '</span>' +
