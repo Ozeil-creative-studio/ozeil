@@ -7,7 +7,8 @@
 // être posé avant que la page ne s'affiche. Sert aussi à l'arrivée depuis
 // l'ancien site (transition.js laisse le même drapeau).
 //
-// Chargement : le sigle en relief, dont les deux barres échangent leurs places.
+// Chargement : le sigle en relief. Tour à tour, les deux barres échangent leurs
+// places, puis c’est le point central qui tourne.
 // Montré à l'ouverture du site, et entre deux pages seulement si la suivante
 // tarde. ?chargement=apercu le garde à l'écran (un clic pour sortir).
 (function () {
@@ -128,12 +129,10 @@
     var couches = '';
     // des copies empilées en profondeur : les côtés d'abord, la face ensuite
     for (var k = 13; k >= 0; k--) {
-      var teinte = k === 0 || k === 13 ? '#EDEDEA' : 'hsl(240 3% ' + (58 - k * 2.6) + '%)';
+      var teinte = k === 0 ? '#EDEDEA' : 'hsl(240 3% ' + (58 - k * 2.6) + '%)';
       couches += '<svg viewBox="0 0 5020.47 2820.02" style="transform:translateZ(' + (-k * 1.7) + 'px)">' +
         '<g transform="translate(-400.96 -1542.75)"><path transform="' + matrice + '" d="' + trace +
-        '" fill="' + teinte + '"' +
-        // un liseré sombre : sans lui, devant et derrière se confondent au croisement
-        (k === 0 || k === 13 ? ' stroke="#0A0A0B" stroke-width="48"' : '') + '/></g></svg>';
+        '" fill="' + teinte + '"/></g></svg>';
     }
     return couches;
   }
@@ -145,17 +144,15 @@
         'perspective:900px;transition:opacity .25s;}' +
       '.ozl.sort{opacity:0;}' +
       '.ozl-incline{position:relative;width:min(56vw,300px);aspect-ratio:5020.47/2820.02;transform-style:preserve-3d;' +
-        'animation:ozlBalance ' + BOUCLE + 's ease-in-out infinite;}' +
+        'animation:ozlBalance 4.4s ease-in-out infinite alternate;}' +
       '.ozl-piece,.ozl-ecart{position:absolute;inset:0;transform-style:preserve-3d;}' +
       '.ozl-piece svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;}' +
       '.ozl-haut,.ozl-bas{animation:ozlTour ' + BOUCLE + 's infinite;}' +
-      // chaque barre se retourne autour de son propre milieu
-      '.ozl-haut .ozl-ecart{transform-origin:45.94% 9.63%;animation:ozlHaut ' + BOUCLE + 's infinite;}' +
-      '.ozl-bas .ozl-ecart{transform-origin:54.06% 90.37%;animation:ozlBas ' + BOUCLE + 's infinite;}' +
-      // vue de biais pour le relief, presque de face pendant la traversée
-      '@keyframes ozlBalance{0%,100%{transform:rotateX(18deg) rotateY(-24deg)}44%{transform:rotateX(14deg) rotateY(-16deg)}' +
-        '56%,94%{transform:rotateX(5deg) rotateY(-7deg)}}' +
-      tour() + trajet('ozlHaut', -10, -24, 75, 1) + trajet('ozlBas', 10, 24, -75, -1);
+      '.ozl-point{animation:ozlPoint ' + BOUCLE + 's infinite;}' +
+      '.ozl-haut .ozl-ecart{animation:ozlEcartHaut ' + BOUCLE + 's infinite;}' +
+      '.ozl-bas .ozl-ecart{animation:ozlEcartBas ' + BOUCLE + 's infinite;}' +
+      '@keyframes ozlBalance{from{transform:rotateX(20deg) rotateY(-28deg)}to{transform:rotateX(12deg) rotateY(-12deg)}}' +
+      tour() + ecart('ozlEcartHaut', -10, -24, 75) + ecart('ozlEcartBas', 10, 24, -75);
     document.documentElement.appendChild(style);
 
     var el = document.createElement('div');
@@ -167,10 +164,10 @@
       rang = Number(localStorage.getItem('ozeil-chargement')) || 0;
       localStorage.setItem('ozeil-chargement', (rang + 1) % 2);
     } catch (e) {}
-    if (rang) style.textContent += '.ozl-incline,.ozl-piece,.ozl-ecart{animation-delay:-' + (BOUCLE / 2) + 's;}';
+    if (rang) style.textContent += '.ozl-piece,.ozl-ecart{animation-delay:-' + (BOUCLE / 2) + 's;}';
 
     el.innerHTML = '<div class="ozl-incline">' +
-      '<div class="ozl-piece">' + relief(FORME, 'matrix(1.313223,0,0,.932973,-2892.95917,-8.003053)') + '</div>' +
+      '<div class="ozl-piece ozl-point">' + relief(FORME, 'matrix(1.313223,0,0,.932973,-2892.95917,-8.003053)') + '</div>' +
       '<div class="ozl-piece ozl-haut"><div class="ozl-ecart">' + relief(BARRE, 'matrix(1.095207,0,0,1.113619,-868.475429,-344.440076)') + '</div></div>' +
       '<div class="ozl-piece ozl-bas"><div class="ozl-ecart">' + relief(BARRE, 'matrix(-1.095207,0,0,-1.113619,6690.855475,6249.951887)') + '</div></div>' +
       '</div>';
@@ -184,45 +181,26 @@
     };
   }
 
-  // Deux échanges par boucle, en alternance.
-  // Le premier à plat : les barres s’écartent et tournent autour du centre.
-  // Le second en traversée : la barre du haut descend en passant DEVANT le point
-  // central, celle du bas monte en passant DERRIÈRE.
+  // Une boucle en deux temps. D’abord les barres font un demi-tour autour du
+  // centre, en s’écartant du reste, et se posent à la place l’une de l’autre.
+  // Ensuite elles ne bougent plus et c’est le point central qui tourne.
+  // Le sigle est le même après un demi-tour : la boucle reprend sans saut.
   function tour() {
+    var doux = 'animation-timing-function:cubic-bezier(.6,0,.4,1)}';
     return '@keyframes ozlTour{' +
-      '0%,6%{transform:rotateZ(0deg);animation-timing-function:cubic-bezier(.6,0,.4,1)}' +
-      '44%,100%{transform:rotateZ(180deg)}}';
+      '0%,6%{transform:rotateZ(0deg);' + doux +
+      '44%,100%{transform:rotateZ(180deg)}}' +
+      // le point s’avance un peu pour passer devant les barres en tournant
+      '@keyframes ozlPoint{' +
+      '0%,56%{transform:translateZ(0) rotateZ(0deg);' + doux +
+      '75%{transform:translateZ(55px) rotateZ(90deg);' + doux +
+      '94%,100%{transform:translateZ(0) rotateZ(180deg)}}';
   }
-
-  // x, y, z : l’écartement du premier échange (en % du sigle, z en px).
-  // sens : +1 pour la barre qui passe derrière, -1 pour celle qui passe devant.
-  // Pendant la traversée la barre est déjà à la place de l’autre (demi-tour du
-  // premier échange), donc ses déplacements se lisent à l’envers à l’écran.
-  function trajet(nom, x, y, z, sens) {
-    function a(px, py, pz, rx, ry) {
-      return '{transform:translate3d(' + px.toFixed(3) + '%,' + py.toFixed(3) + '%,' + pz.toFixed(1) + 'px)' +
-        ' rotateX(' + rx.toFixed(1) + 'deg) rotateY(' + ry.toFixed(1) + 'deg);';
-    }
-    var doux = 'animation-timing-function:ease-in-out}';
-    var k = '@keyframes ' + nom + '{0%,6%' + a(0, 0, 0, 0, 0) + doux +
-      '20%,30%' + a(x, y, z, 0, 0) + doux + '44%,56%' + a(0, 0, 0, 0, 0) + 'animation-timing-function:linear}';
-    // La partie horizontale de la barre va de sa place à celle de l’autre en
-    // passant pile sur le point central (8,114 % en largeur, 80,75 % en hauteur) ;
-    // arrivée là, la patte en biais se rabat de l’autre côté.
-    var dx = 8.114 * sens, dy = 80.75 * sens;
-    function part(u, de, a_) { return Math.max(0, Math.min(1, (u - de) / (a_ - de))); }
-    function lisse(u) { return u * u * (3 - 2 * u); }
-    for (var n = 1; n < 40; n++) {
-      var u = n / 40;
-      // celle de devant passe la première, sinon elle cacherait l’autre
-      var w = sens < 0 ? part(u, 0, .68) : part(u, .1, .78);
-      var v = lisse(w);
-      k += (56 + 38 * u).toFixed(2) + '%' +
-        a(dx * v, dy * v, -sens * 90 * Math.sin(Math.PI * w),
-          -sens * 180 * lisse(part(u, .68, .88)), 180 * lisse(part(u, .8, 1))) +
-        'animation-timing-function:linear}';
-    }
-    return k + '94%,100%' + a(dx, dy, 0, -sens * 180, 180) + '}}';
+  // x, y en % du sigle, dans le repère de la barre : toujours vers l’extérieur
+  function ecart(nom, x, y, z) {
+    var loin = '{transform:translate3d(' + x + '%,' + y + '%,' + z + 'px);animation-timing-function:ease-in-out}';
+    var pose = '{transform:translate3d(0,0,0);animation-timing-function:ease-in-out}';
+    return '@keyframes ' + nom + '{0%,6%' + pose + '20%,30%' + loin + '44%,100%' + pose + '}';
   }
 
   // prête = page chargée, produits affichés, images visibles arrivées
