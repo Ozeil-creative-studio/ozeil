@@ -25,159 +25,83 @@
     document.body.insertBefore(d, document.body.firstChild);
   }
 
-  // ---------- 2. navigation et pied de page ----------
-  // Deux entrees, pas plus. The Switch, Projet Laura et la marque vivent dans le pied de page.
+  // ---------- 2. l'onglet lateral et son menu ----------
   var LIENS = [
     { t: 'Accueil', h: '/v2/' },
     { t: 'Boutique', h: '/v2/boutique' }
   ];
-  function lien(l) { return '<a href="' + l.h + '">' + l.t + '</a>'; }
+  var AILLEURS = [
+    { t: 'The Switch', h: '/the-switch' },
+    { t: 'Projet Laura', h: '/projet-laura' }
+  ];
 
   function poseNav() {
-    var n = document.querySelector('[data-oz-nav]');
-    if (!n) return;
-    n.className = 'nav';
-    n.innerHTML =
-      '<div class="in">' +
-        '<ul>' + LIENS.map(function (l) { return '<li>' + lien(l) + '</li>'; }).join('') +
-           '<span class="glisseur" aria-hidden="true"></span></ul>' +
-        '<a class="marque" href="/v2/" aria-label="Ozeil, accueil">' +
-          '<svg class="lock"><use href="#oz-lock"/></svg>' +
-          '<svg class="sigle"><use href="#oz-sigle"/></svg>' +
-        '</a>' +
-        '<div class="fin">' +
-          '<span>Panier (0)</span>' +
-          '<button class="burger" type="button" aria-expanded="false" aria-controls="oz-volet" ' +
-            'aria-label="Menu"><span></span></button>' +
+    var hote = document.querySelector('[data-oz-nav]');
+    if (!hote) return;
+
+    hote.className = 'rail';
+    hote.innerHTML =
+      '<button class="onglet" type="button" aria-expanded="false" aria-controls="oz-menu" aria-label="Ouvrir le menu">' +
+        '<span class="onglet-fond"></span>' +
+        '<svg class="onglet-sigle"><use href="#oz-sigle"/></svg>' +
+        '<span class="onglet-croix"><i></i><i></i></span>' +
+      '</button>';
+
+    var menu = document.createElement('div');
+    menu.className = 'menu';
+    menu.id = 'oz-menu';
+    menu.innerHTML =
+      '<div class="menu-voile"></div>' +
+      '<div class="menu-panneau">' +
+        '<div class="menu-trait"></div>' +
+        '<nav class="menu-liens">' +
+          LIENS.concat(AILLEURS).map(function (l, i) {
+            return '<a href="' + l.h + '" style="--i:' + i + '">' +
+                     '<i>' + String(i + 1).padStart(2, '0') + '</i>' +
+                     '<span>' + l.t + '</span>' +
+                   '</a>';
+          }).join('') +
+        '</nav>' +
+        '<div class="menu-bas">' +
+          '<a href="https://www.instagram.com/ozeil_officiel/" target="_blank" rel="noopener">Instagram</a>' +
+          '<a href="https://www.tiktok.com/@ozeil_officiel" target="_blank" rel="noopener">TikTok</a>' +
+          '<a href="mailto:ozeil.proff@gmail.com">ozeil.proff@gmail.com</a>' +
         '</div>' +
       '</div>';
+    document.body.appendChild(menu);
 
-    // ---- le reperage glissant ----
-    // Un parallelogramme penche a 12 degres suit le lien survole et revient
-    // se poser sur la page courante. C'est la barre qui reagit, pas un clic cache.
-    var ul = n.querySelector('ul');
-    var glisseur = ul.querySelector('.glisseur');
-    var ici = ul.querySelector('a[href="' + location.pathname.replace(/index\.html$/, '') + '"]')
-           || ul.querySelector('a[href="' + location.pathname + '"]');
-    if (ici) ici.classList.add('ici');
+    var bouton = hote.querySelector('.onglet');
+    var ouvert = false;
 
-    function pose(a, doux) {
-      [].forEach.call(ul.querySelectorAll('a'), function (x) { x.classList.toggle('vise', x === a); });
-      if (!a) { glisseur.style.opacity = '0'; return; }
-      var r = a.getBoundingClientRect(), ru = ul.getBoundingClientRect();
-      glisseur.style.transition = doux ? '' : 'none';
-      glisseur.style.opacity = '1';
-      glisseur.style.width = r.width + 'px';
-      glisseur.style.transform = 'translateX(' + (r.left - ru.left) + 'px) skewX(-12deg)';
-      if (!doux) requestAnimationFrame(function () { glisseur.style.transition = ''; });
+    function bascule(v) {
+      ouvert = v;
+      bouton.setAttribute('aria-expanded', String(v));
+      bouton.setAttribute('aria-label', v ? 'Fermer le menu' : 'Ouvrir le menu');
+      document.body.classList.toggle('menu-ouvert', v);
+      menu.classList.toggle('ouvert', v);
+      if (v) {
+        var premier = menu.querySelector('.menu-liens a');
+        if (premier) setTimeout(function () { premier.focus(); }, 380);
+      } else {
+        bouton.focus();
+      }
     }
-    pose(ici, false);
-    ul.addEventListener('pointerover', function (e) {
-      var a = e.target.closest('a'); if (a) pose(a, true);
+
+    bouton.addEventListener('click', function () { bascule(!ouvert); });
+    menu.addEventListener('click', function (e) {
+      if (e.target.closest('a') || e.target.closest('.menu-voile')) bascule(false);
     });
-    ul.addEventListener('pointerleave', function () { pose(ici, true); });
-    window.addEventListener('resize', function () { pose(ici, false); });
-
-    // ---- la barre se retracte dans le sigle au defilement ----
-    var reduite = false;
-    function auDefilement() {
-      var doit = window.scrollY > 40;
-      if (doit === reduite) return;
-      reduite = doit;
-      n.classList.toggle('reduite', doit);
-    }
-    window.addEventListener('scroll', auDefilement, { passive: true });
-    auDefilement();
-
-    // La largeur de la barre s'anime : tant qu'elle bouge, les liens n'ont pas
-    // leur place definitive. On repose le repere a chaque trame de la transition,
-    // sinon il atterrit a cote.
-    var suivi = null;
-    function suisLaLargeur() {
-      cancelAnimationFrame(suivi);
-      var fin = performance.now() + 700;
-      (function trame() {
-        pose(ul.querySelector('a.vise') || ici, false);
-        if (performance.now() < fin) suivi = requestAnimationFrame(trame);
-      })();
-    }
-    // ---- halo d'ouverture et fermeture retardee ----
-    // La zone sensible deborde la barre, pour ne pas la refermer des que le
-    // curseur frole le bord. Et on attend avant de refermer, pour qu'un
-    // passage rapide de la souris ne la fasse pas disparaitre.
-    var MARGE = 26;      // debordement de la zone sensible, en pixels
-    var DELAI = 500;     // attente avant refermeture, en millisecondes
-    var fermeture = null, enAttente = false;
-
-    function dansLeHalo(x, y) {
-      var r = n.getBoundingClientRect();
-      return x >= r.left - MARGE && x <= r.right + MARGE &&
-             y >= r.top - MARGE && y <= r.bottom + MARGE;
-    }
-    function ouvre() {
-      clearTimeout(fermeture);
-      if (n.classList.contains('ouverte')) return;
-      n.classList.add('ouverte');
-      suisLaLargeur();
-    }
-    function fermePlusTard() {
-      if (!n.classList.contains('ouverte')) return;
-      clearTimeout(fermeture);
-      fermeture = setTimeout(function () {
-        n.classList.remove('ouverte');
-        suisLaLargeur();
-      }, DELAI);
-    }
-    document.addEventListener('pointermove', function (e) {
-      if (e.pointerType === 'touch') return;          // pas de survol au doigt
-      if (enAttente) return;
-      enAttente = true;
-      var x = e.clientX, y = e.clientY;
-      requestAnimationFrame(function () {             // une mesure par trame, pas par pixel
-        enAttente = false;
-        if (!n.classList.contains('reduite')) return;
-        if (dansLeHalo(x, y)) ouvre(); else fermePlusTard();
-      });
-    }, { passive: true });
-    // au clavier : la barre reste ouverte tant qu'un lien a le focus
-    n.addEventListener('focusin', ouvre);
-    n.addEventListener('focusout', fermePlusTard);
-    window.addEventListener('scroll', function () {
-      if (Math.abs(window.scrollY - 40) < 120) suisLaLargeur();
-    }, { passive: true });
-
-    // le volet du telephone, construit a partir des memes liens
-    var volet = document.createElement('div');
-    volet.className = 'volet';
-    volet.id = 'oz-volet';
-    volet.innerHTML =
-      LIENS.map(function (l) { return lien(l); }).join('') +
-      '<div class="pied-volet">' +
-        '<a href="https://www.instagram.com/ozeil_officiel/" target="_blank" rel="noopener">Instagram</a>' +
-        '<a href="https://www.tiktok.com/@ozeil_officiel" target="_blank" rel="noopener">TikTok</a>' +
-        '<a href="mailto:ozeil.proff@gmail.com">ozeil.proff@gmail.com</a>' +
-      '</div>';
-    n.insertAdjacentElement('afterend', volet);
-
-    var bouton = n.querySelector('.burger');
-    function bascule(ouvrir) {
-      bouton.setAttribute('aria-expanded', String(ouvrir));
-      volet.classList.toggle('ouvert', ouvrir);
-      document.body.classList.toggle('volet-ouvert', ouvrir);
-    }
-    bouton.addEventListener('click', function () {
-      bascule(bouton.getAttribute('aria-expanded') !== 'true');
-    });
-    volet.addEventListener('click', function (e) { if (e.target.closest('a')) bascule(false); });
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') bascule(false);
+      if (e.key === 'Escape' && ouvert) bascule(false);
     });
-    // on repasse en grand ecran : le volet ne doit pas rester bloque
-    window.addEventListener('resize', function () {
-      if (window.innerWidth > 860) bascule(false);
-    });
+
+    // la page courante est marquee
+    var ici = menu.querySelector('a[href="' + location.pathname.replace(/index\.html$/, '') + '"]')
+           || menu.querySelector('a[href="' + location.pathname + '"]');
+    if (ici) ici.classList.add('ici');
   }
 
+  // ---------- 3. pied de page ----------
   function posePied() {
     var p = document.querySelector('[data-oz-pied]');
     if (!p) return;
@@ -189,6 +113,7 @@
           '<div><p class="corps">Imprimé à la demande à Montréal.<br>Chaque design est dessiné en interne, ' +
             'puis produit seulement lorsqu\'il est commandé.</p></div>' +
           '<div><h4>Naviguer</h4><ul>' +
+            '<li><a href="/v2/">Accueil</a></li>' +
             '<li><a href="/v2/boutique">Boutique</a></li>' +
             '<li><a href="/the-switch">The Switch</a></li>' +
             '<li><a href="/projet-laura">Projet Laura</a></li>' +
@@ -205,7 +130,7 @@
       '</div>';
   }
 
-  // ---------- 3. apparition au defilement ----------
+  // ---------- 4. apparition au defilement ----------
   function poseMontee() {
     var cibles = document.querySelectorAll('.monte');
     if (!cibles.length) return;
@@ -221,12 +146,10 @@
     cibles.forEach(function (e) { io.observe(e); });
   }
 
-  // ---------- 4. aides ----------
+  // ---------- 5. aides ----------
   var oz = window.ozeil = window.ozeil || {};
 
-  oz.prix = function (n) {
-    return Number(n).toFixed(2).replace('.', ',') + ' $';
-  };
+  oz.prix = function (n) { return Number(n).toFixed(2).replace('.', ',') + ' $'; };
 
   oz.CATEGORIES = {
     hoodie: 'Hoodie', tshirt: 'T-shirt', manche_longue: 'Manche longue',

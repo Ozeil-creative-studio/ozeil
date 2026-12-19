@@ -15,9 +15,6 @@
   --gris-c:#8A857C;
   --ligne-s:rgba(255,255,255,.13);
   --ligne-c:rgba(14,14,15,.14);
-  --nav-h:54px;
-  --nav-espace:76px;   /* 14 px du haut + 54 px de haut + 8 px de marge */
-  --nav-bas:68px;      /* bord inferieur de la barre : pour ce qui doit s y coller */
   /* Rayon des coins : tout derive de --r-base, une seule valeur a regler.
      Fait echo aux angles aigus arrondis du mot-logo. */
   --r-base:5px;
@@ -69,105 +66,95 @@ ul,ol{list-style:none;}
 .sombre .btn.vide:hover{background:var(--craie);color:var(--noir);}
 .clair .btn.vide:hover{background:var(--encre);color:var(--papier);}
 
-/* ---------- navigation ---------- */
-/* La barre flotte et ses deux bouts sont coupes a 12 degres : l'angle exact
-   du sigle et du mot-logo. 12 deg sur 54 px de haut = 11,5 px de decalage. */
-body{padding-top:var(--nav-espace);}
-.nav{--h:54px;--biais:11.5px;
-  position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:60;
-  width:min(1300px,94vw);height:var(--h);background:rgba(18,18,20,.84);
-  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);color:var(--craie);
-  -webkit-clip-path:polygon(var(--biais) 0,100% 0,calc(100% - var(--biais)) 100%,0 100%);
-  clip-path:polygon(var(--biais) 0,100% 0,calc(100% - var(--biais)) 100%,0 100%);
-  transition:width .5s cubic-bezier(.2,.7,.25,1),height .5s cubic-bezier(.2,.7,.25,1),
-             background .4s ease,top .4s ease;}
-@media(min-width:861px){
-  /* Au defilement la barre se retracte dans le sigle. Au survol elle reparait
-     entiere : rien a deviner, il suffit d'approcher la souris. */
-  .nav.reduite{--h:46px;--biais:9.8px;top:10px;width:82px;background:rgba(18,18,20,.93);}
-  /* refermee il ne reste que le sigle ; le mot revient avec la barre */
-  .nav .marque .lock,.nav .marque .sigle{transition:opacity .22s ease;}
-  .nav.reduite .marque .lock{opacity:0;position:absolute;left:50%;transform:translateX(-50%);}
-  .nav.reduite .marque .sigle{display:block;opacity:1;}
-  .nav.reduite.ouverte .marque .lock,.nav.reduite:focus-within .marque .lock{
-    opacity:1;position:static;transform:none;transition:opacity .3s ease .22s;}
-  .nav.reduite.ouverte .marque .sigle,.nav.reduite:focus-within .marque .sigle{
-    display:none;}
+/* ===========================================================
+   Navigation : un onglet a gauche, un menu qui se deploie au clic.
+   Tout penche a 12 degres, l'angle du sigle.
+   =========================================================== */
+body{padding-top:0;}
+
+.rail{position:fixed;left:clamp(10px,1.4vw,20px);top:clamp(10px,1.4vw,20px);z-index:90;}
+.onglet{position:relative;display:grid;place-items:center;width:64px;height:64px;
+  color:var(--craie);transition:transform .45s cubic-bezier(.16,1,.3,1);}
+.onglet-fond{position:absolute;inset:0;background:rgba(18,18,20,.86);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  -webkit-clip-path:polygon(13.6px 0,100% 0,calc(100% - 13.6px) 100%,0 100%);
+  clip-path:polygon(13.6px 0,100% 0,calc(100% - 13.6px) 100%,0 100%);
+  transition:background .3s ease,transform .45s cubic-bezier(.16,1,.3,1);}
+.onglet:hover .onglet-fond{background:rgba(28,28,32,.94);transform:scaleX(1.06);}
+.onglet-sigle{position:relative;width:30px;aspect-ratio:5020 / 2820;color:var(--craie);
+  transition:opacity .25s ease,transform .45s cubic-bezier(.16,1,.3,1);}
+.onglet:hover .onglet-sigle{transform:translateX(3px);}
+
+/* la croix prend la place du sigle une fois le menu ouvert */
+.onglet-croix{position:absolute;inset:0;display:grid;place-items:center;opacity:0;
+  transition:opacity .25s ease;}
+.onglet-croix i{position:absolute;width:20px;height:1.6px;background:currentColor;
+  transition:transform .45s cubic-bezier(.16,1,.3,1);}
+.onglet-croix i:first-child{transform:rotate(0deg);}
+.onglet-croix i:last-child{transform:rotate(0deg);}
+body.menu-ouvert .onglet-sigle{opacity:0;transform:scale(.6) rotate(-25deg);}
+body.menu-ouvert .onglet-croix{opacity:1;transition-delay:.12s;}
+body.menu-ouvert .onglet-croix i:first-child{transform:rotate(45deg);}
+body.menu-ouvert .onglet-croix i:last-child{transform:rotate(-45deg);}
+
+/* ---------- le menu ---------- */
+.menu{position:fixed;inset:0;z-index:85;pointer-events:none;}
+.menu.ouvert{pointer-events:auto;}
+.menu-voile{position:absolute;inset:0;background:rgba(5,5,6,.6);opacity:0;
+  transition:opacity .4s ease;backdrop-filter:blur(3px);}
+.menu.ouvert .menu-voile{opacity:1;}
+
+/* le panneau arrive par la gauche, taille en biais : un balayage, pas un tiroir */
+.menu-panneau{position:absolute;left:0;top:0;bottom:0;width:min(440px,88vw);
+  background:#0B0B0C;display:flex;flex-direction:column;justify-content:center;
+  padding:clamp(80px,9vh,120px) clamp(26px,4vw,52px) clamp(26px,4vw,44px);
+  -webkit-clip-path:polygon(0 0,0 0,-28% 100%,0 100%);
+  clip-path:polygon(0 0,0 0,-28% 100%,0 100%);
+  transition:clip-path .62s cubic-bezier(.16,1,.3,1);}
+.menu.ouvert .menu-panneau{
+  -webkit-clip-path:polygon(0 0,100% 0,calc(100% - 28%) 100%,0 100%);
+  clip-path:polygon(0 0,100% 0,calc(100% - 28%) 100%,0 100%);}
+
+/* le trait qui file en diagonale pendant l'ouverture */
+.menu-trait{position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--craie);
+  transform:translateX(-10px) skewX(-12deg);opacity:0;}
+.menu.ouvert .menu-trait{animation:ozFile .7s cubic-bezier(.16,1,.3,1) forwards;}
+@keyframes ozFile{
+  0%{transform:translateX(-10px) skewX(-12deg);opacity:1;}
+  70%{opacity:1;}
+  100%{transform:translateX(min(440px,88vw)) skewX(-12deg);opacity:0;}
 }
-.nav.reduite.ouverte,.nav.reduite:focus-within{width:min(1300px,94vw);}
 
-/* le contenu s'efface pendant la retraction et revient une fois la barre ouverte */
-.nav ul,.nav .fin{transition:opacity .3s ease;}
-.nav.reduite ul,.nav.reduite .fin{opacity:0;pointer-events:none;transition:opacity .22s ease;}
-.nav.reduite.ouverte ul,.nav.reduite.ouverte .fin,
-.nav.reduite:focus-within ul,.nav.reduite:focus-within .fin{
-  opacity:1;pointer-events:auto;transition:opacity .3s ease .2s;}
-.nav .in{width:auto;height:var(--h);margin:0;padding:0 clamp(18px,2.4vw,32px);
-  display:flex;align-items:center;justify-content:space-between;gap:20px;
-  transition:padding .5s cubic-bezier(.2,.7,.25,1);}
-/* le sigle est centre sur la barre, pas pousse par les colonnes */
-/* centre sur la barre elle-meme, pour glisser avec elle pendant la retraction */
-.nav .marque{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
-  display:flex;align-items:center;z-index:2;}
-/* un element qui attend sa page : visible, pas cliquable */
-.nav .attente,.volet .attente{opacity:.42;cursor:default;}
-.nav .lock{height:22px;width:auto;aspect-ratio:17056 / 2989;flex:none;display:block;}
-.nav .sigle{height:24px;width:auto;aspect-ratio:5020 / 2820;flex:none;display:none;}
-.nav ul{display:flex;gap:28px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;}
-.nav ul{position:relative;}
-.nav ul a{position:relative;z-index:1;padding:7px 13px;display:block;
-  transition:color .28s ease;}
-/* La couleur est posee par le meme code que le repere : sans ca, un ecran
-   tactile deplacerait le bloc blanc sans noircir le texte, qui disparaitrait. */
-.nav ul a.vise{color:var(--noir);}
-/* le repere : un parallelogramme a 12 degres qui glisse d'un lien a l'autre */
-.glisseur{position:absolute;left:0;top:50%;height:30px;margin-top:-15px;width:0;opacity:0;
-  background:var(--craie);border-radius:2px;pointer-events:none;z-index:0;
-  transition:transform .42s cubic-bezier(.2,.75,.25,1),width .42s cubic-bezier(.2,.75,.25,1),
-             opacity .3s ease;}
-.nav ul{gap:4px;}
-.nav .marque{transition:transform .4s cubic-bezier(.2,.7,.25,1),opacity .2s;}
-.nav .marque:hover{transform:translate(-50%,-50%) scale(1.09);}
+/* les liens entrent en decale, cisailles, avec un leger depassement */
+.menu-liens{display:flex;flex-direction:column;gap:2px;margin:auto 0;}
+.menu-liens a{display:flex;align-items:baseline;gap:16px;padding:9px 0;
+  color:var(--craie);opacity:0;transform:translateX(-56px) skewX(-14deg);
+  transition:opacity .4s ease,transform .55s cubic-bezier(.18,1.12,.3,1),color .2s ease;}
+.menu.ouvert .menu-liens a{opacity:1;transform:none;
+  transition-delay:calc(.16s + var(--i) * .07s);}
+.menu-liens i{font-style:normal;font-size:11px;letter-spacing:.14em;color:var(--gris-s);
+  min-width:22px;transition:color .2s ease;}
+.menu-liens span{font-family:'Anton',sans-serif;text-transform:uppercase;
+  font-size:clamp(30px,4.6vw,52px);line-height:1.02;letter-spacing:.01em;}
+.menu-liens a:hover span,.menu-liens a:focus-visible span{transform:skewX(-12deg);}
+.menu-liens span{display:inline-block;transition:transform .35s cubic-bezier(.18,1.12,.3,1);}
+.menu-liens a:hover i{color:var(--craie);}
+.menu-liens a.ici i{color:var(--craie);}
+.menu-liens a.ici span{text-decoration:underline;text-underline-offset:7px;
+  text-decoration-thickness:2px;}
 
-.nav .fin{display:flex;align-items:center;gap:18px;font-size:12px;
-  letter-spacing:.14em;text-transform:uppercase;}
-.burger{display:none;width:38px;height:38px;place-items:center;flex:none;}
-.burger span{display:block;width:19px;height:1.5px;background:currentColor;position:relative;
-  transition:var(--tr);}
-.burger span::before,.burger span::after{content:"";position:absolute;left:0;width:19px;height:1.5px;
-  background:currentColor;transition:var(--tr);}
-.burger span::before{top:-6px;}
-.burger span::after{top:6px;}
-.burger[aria-expanded="true"] span{background:transparent;}
-.burger[aria-expanded="true"] span::before{top:0;transform:rotate(45deg);}
-.burger[aria-expanded="true"] span::after{top:0;transform:rotate(-45deg);}
+.menu-bas{padding-top:28px;display:flex;flex-direction:column;gap:7px;
+  font-size:13px;color:var(--gris-s);opacity:0;transform:translateY(14px);
+  transition:opacity .4s ease .42s,transform .5s cubic-bezier(.16,1,.3,1) .42s;}
+.menu.ouvert .menu-bas{opacity:1;transform:none;}
+.menu-bas a{color:var(--craie);transition:opacity .2s;}
+.menu-bas a:hover{opacity:.6;}
 
-.volet{position:fixed;left:0;right:0;top:0;bottom:0;z-index:55;padding-top:86px;
-  background:rgba(10,10,11,.97);backdrop-filter:blur(20px);
-  padding-left:7vw;padding-right:7vw;padding-bottom:clamp(22px,6vw,40px);
-  display:none;flex-direction:column;gap:4px;}
-.volet.ouvert{display:flex;}
-.volet a{font-family:'Anton',sans-serif;font-size:clamp(26px,7.4vw,38px);text-transform:uppercase;
-  letter-spacing:.01em;padding:13px 0;border-bottom:1px solid var(--ligne-s);transition:var(--tr);}
-.volet a:active{opacity:.55;}
-.volet .pied-volet{margin-top:auto;display:flex;flex-direction:column;gap:9px;
-  font-size:13px;color:var(--gris-s);}
-.volet .pied-volet a{font-family:'Inter',sans-serif;font-size:13px;text-transform:none;
-  letter-spacing:0;padding:0;border:0;color:var(--craie);}
-body.volet-ouvert{overflow:hidden;}
+body.menu-ouvert{overflow:hidden;}
 
-@media(max-width:860px){
-  .nav ul{display:none;}
-  .nav .lock{display:none;}
-  .nav .sigle{display:block;}
-  .burger{display:grid;}
-  /* 352 px de large : le panier ecrase le sigle centre. On garde le sigle et le menu. */
-  .nav .in{padding:0 16px;justify-content:flex-end;}
-  .nav .fin > span{display:none;}   /* le texte du panier seulement : les barres du menu sont un span imbrique */
-}
-@media(min-width:861px){
-
-  .volet{display:none!important;}
+@media(prefers-reduced-motion:reduce){
+  .menu-panneau,.menu-liens a,.menu-bas,.onglet,.onglet-fond,.onglet-sigle{transition-duration:.01ms!important;}
+  .menu.ouvert .menu-trait{animation:none;}
 }
 
 /* ---------- pied de page ---------- */
