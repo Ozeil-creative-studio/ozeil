@@ -106,7 +106,7 @@
       '<div class="wrap">' +
         '<svg class="lock"><use href="#oz-lock"/></svg>' +
         '<div class="cols">' +
-          '<div><p class="corps">Imprimé à la demande, au Québec.<br>Chaque design est dessiné en interne, ' +
+          '<div><p class="corps">Imprimé à la demande.<br>Chaque design est dessiné en interne, ' +
             'puis produit seulement lorsqu\'il est commandé.</p></div>' +
           '<div><h4>Naviguer</h4><ul>' +
             '<li><a href="/v2/">Accueil</a></li>' +
