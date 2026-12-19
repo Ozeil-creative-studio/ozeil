@@ -522,10 +522,10 @@ body.sigle3d .fond-sigle{display:none;}
     }).join('');
 
   // ---------- une selection, pas tout le catalogue ----------
-  // On ne retire plus les produits de la vitrine : ce sont justement ceux qui
-  // ont plusieurs photos, et la selection serait sinon privee de galerie.
-  // La rotation mensuelle suffit a varier ce qui est montre.
-  var selection = oz.tourne(enVente, 3).slice(0, 8);
+  // Tirage au sort, pas rotation : aucune suite previsible d'un mois a l'autre.
+  // Le hasard est seme par le mois, donc la page ne bouge pas d'un rechargement
+  // a l'autre et reste la meme pour tout le monde.
+  var selection = oz.melange(enVente, 3).slice(0, 8);
 
   document.getElementById('compte').textContent = enVente.length + ' pièces au total';
   document.getElementById('nbPieces').textContent = enVente.length;

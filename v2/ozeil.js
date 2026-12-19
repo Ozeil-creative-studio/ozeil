@@ -156,6 +156,25 @@
     return d.getFullYear() * 12 + d.getMonth();
   };
 
+  // Melange une liste au hasard, mais toujours le meme hasard pendant un mois :
+  // la page ne se reorganise pas a chaque rechargement, et tout le monde voit
+  // la meme chose. Le tirage repart de zero le 1er du mois suivant.
+  oz.melange = function (liste, decalage) {
+    var graine = (oz.graineDuMois() + (decalage || 0) * 7919) >>> 0;
+    function suivant() {                       // generateur mulberry32
+      graine = graine + 0x6D2B79F5 >>> 0;
+      var t = Math.imul(graine ^ graine >>> 15, 1 | graine);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    }
+    var a = liste.slice();
+    for (var i = a.length - 1; i > 0; i--) {   // battage de Fisher-Yates
+      var k = Math.floor(suivant() * (i + 1));
+      var tmp = a[i]; a[i] = a[k]; a[k] = tmp;
+    }
+    return a;
+  };
+
   // Decale une liste d'un cran par mois, sans toucher a l'originale.
   oz.tourne = function (liste, decalage) {
     if (!liste.length) return liste.slice();
