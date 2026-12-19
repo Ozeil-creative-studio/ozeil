@@ -1,4 +1,4 @@
-// Ozeil — passage d'une page à l'autre.
+// Ozeil — passage d'une page à l'autre, et écran de chargement.
 //
 // La forme centrale du sigle grossit jusqu'à couvrir l'écran, la page change
 // derrière, puis la même forme s'ouvre en fenêtre sur la nouvelle page.
@@ -6,7 +6,13 @@
 // À charger dans le <head> de chaque page de /v2/ : en arrivant, le voile doit
 // être posé avant que la page ne s'affiche. Sert aussi à l'arrivée depuis
 // l'ancien site (transition.js laisse le même drapeau).
+//
+// Chargement : le sigle en relief, dont les deux barres échangent leurs places.
+// Montré à l'ouverture du site, et entre deux pages seulement si la suivante
+// tarde. ?chargement=apercu le garde à l'écran (un clic pour sortir).
 (function () {
+  if (window.top !== window) return;
+
   var DRAPEAU = 'ozeil-arrivee';
   var FERME = 480, OUVRE = 620;
   var FORME = 'M5339.415,2639.833C5339.415,2639.833 4868.66,3325.152 4681.608,3597.459C4633.474,3667.531 ' +
@@ -111,19 +117,115 @@
     });
   }
 
+  // ---------- le sigle qui échange ses barres ----------
+  var BARRE = 'M1923.64,3353.986L1159.079,3353.986C1159.079,3353.986 2244.513,2269.367 2660.273,1853.919' +
+    'C2762.246,1752.024 2901.536,1694.642 3046.908,1694.642L5371.182,1694.642L4883.571,2182.253L3252.836,2182.253' +
+    'C3146.02,2182.253 3043.726,2224.659 2969.14,2299.86C2674.512,2596.919 1923.64,3353.986 1923.64,3353.986Z';
+
+  function relief(trace, matrice) {
+    var couches = '';
+    // des copies empilées en profondeur : les côtés d'abord, la face ensuite
+    for (var k = 13; k >= 0; k--) {
+      var teinte = k === 0 ? '#EDEDEA' : 'hsl(240 3% ' + (58 - k * 2.6) + '%)';
+      couches += '<svg viewBox="0 0 5020.47 2820.02" style="transform:translateZ(' + (-k * 1.7) + 'px)">' +
+        '<g transform="translate(-400.96 -1542.75)"><path transform="' + matrice + '" d="' + trace +
+        '" fill="' + teinte + '"/></g></svg>';
+    }
+    return couches;
+  }
+
+  function chargeur(fige) {
+    var style = document.createElement('style');
+    style.textContent =
+      '.ozl{position:fixed;inset:0;z-index:2147483001;display:grid;place-items:center;background:#0A0A0B;' +
+        'perspective:900px;transition:opacity .25s;}' +
+      '.ozl.sort{opacity:0;}' +
+      '.ozl-incline{position:relative;width:min(56vw,300px);aspect-ratio:5020.47/2820.02;transform-style:preserve-3d;' +
+        'animation:ozlBalance 4.4s ease-in-out infinite alternate;}' +
+      '.ozl-piece{position:absolute;inset:0;transform-style:preserve-3d;}' +
+      '.ozl-piece svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;}' +
+      '.ozl-haut{animation:ozlDevant 2.1s infinite;}' +
+      '.ozl-bas{animation:ozlDerriere 2.1s infinite;}' +
+      '@keyframes ozlBalance{from{transform:rotateX(20deg) rotateY(-28deg)}to{transform:rotateX(12deg) rotateY(-12deg)}}' +
+      echange('ozlDevant', 70) + echange('ozlDerriere', -70);
+    document.documentElement.appendChild(style);
+
+    var el = document.createElement('div');
+    el.className = 'ozl';
+    el.setAttribute('role', 'status');
+    el.setAttribute('aria-label', 'Chargement');
+    el.innerHTML = '<div class="ozl-incline">' +
+      '<div class="ozl-piece">' + relief(FORME, 'matrix(1.313223,0,0,.932973,-2892.95917,-8.003053)') + '</div>' +
+      '<div class="ozl-piece ozl-haut">' + relief(BARRE, 'matrix(1.095207,0,0,1.113619,-868.475429,-344.440076)') + '</div>' +
+      '<div class="ozl-piece ozl-bas">' + relief(BARRE, 'matrix(-1.095207,0,0,-1.113619,6690.855475,6249.951887)') + '</div>' +
+      '</div>';
+    document.documentElement.appendChild(el);
+    return {
+      el: el,
+      oter: function (fin) {
+        el.classList.add('sort');
+        setTimeout(function () { el.remove(); style.remove(); fin(); }, 260);
+      }
+    };
+  }
+
+  // deux échanges par boucle ; chaque barre fait un demi-tour autour du centre,
+  // l'une en passant devant, l'autre derrière
+  function echange(nom, z) {
+    function t(angle, profondeur) {
+      return 'transform:translateZ(' + profondeur + 'px) rotateZ(' + angle + 'deg);';
+    }
+    return '@keyframes ' + nom + '{' +
+      '0%,7%{' + t(0, 0) + 'animation-timing-function:cubic-bezier(.5,0,1,.6)}' +
+      '25%{' + t(90, z) + 'animation-timing-function:cubic-bezier(0,.4,.5,1)}' +
+      '43%,57%{' + t(180, 0) + 'animation-timing-function:cubic-bezier(.5,0,1,.6)}' +
+      '75%{' + t(270, z) + 'animation-timing-function:cubic-bezier(0,.4,.5,1)}' +
+      '93%,100%{' + t(360, 0) + '}}';
+  }
+
+  // prête = page chargée, produits affichés, images visibles arrivées
+  function pretes() {
+    if (document.readyState !== 'complete') return false;
+    if (document.getElementById('grille') && !document.querySelector('#grille [data-id]')) return false;
+    return [].every.call(document.images, function (img) {
+      var r = img.getBoundingClientRect();
+      return img.complete || !r.width || r.top > window.innerHeight || r.bottom < 0;
+    });
+  }
+
   var arrive = false;
   try {
     arrive = sessionStorage.getItem(DRAPEAU) === '1';
     sessionStorage.removeItem(DRAPEAU);
   } catch (e) {}
 
-  if (arrive && !calme) {
+  var apercu = /[?&]chargement=apercu/.test(location.search);
+
+  if (!calme) {
     voile = poser();
     voile.plein();
-    // le temps que la page se mette en place derrière
-    var go = function () { setTimeout(ouvrir, 160); };
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go);
-    else go();
+    var debut = Date.now(), montre = null, depuis = 0;
+    var montrer = function () {
+      montre = chargeur();
+      depuis = Date.now();
+    };
+    // à l'ouverture du site : tout de suite. Entre deux pages : seulement si ça tarde.
+    if (!arrive || apercu) montrer();
+    var decouvrir = function () {
+      if (montre) montre.oter(ouvrir);
+      else ouvrir();
+    };
+    if (apercu) {
+      montre.el.addEventListener('click', decouvrir);
+    } else {
+      (function attendre() {
+        var trop = Date.now() - debut > 7000;          // jamais plus de 7 s
+        var assez = !montre || Date.now() - depuis > 1100;  // au moins un échange
+        if ((pretes() || trop) && assez) return decouvrir();
+        if (!montre && Date.now() - debut > 350) montrer();
+        setTimeout(attendre, 80);
+      })();
+    }
   }
 
   // ---------- départ : on couvre, puis on change de page ----------
