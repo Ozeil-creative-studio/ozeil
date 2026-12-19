@@ -146,6 +146,7 @@
         <div class="pills" id="ficheVarPills"></div>
       </div>
       <p class="desc" id="ficheDesc"></p>
+      <button class="lire-plus" type="button" id="ficheLire" hidden>Lire plus</button>
       <div style="margin-top:auto;padding-top:12px">
         <a class="btn" id="ficheAchat" href="#" target="_blank" rel="noopener">Commander</a>
       </div>
@@ -284,7 +285,9 @@
     document.getElementById('ficheTitre').textContent = p.title || '';
     document.getElementById('ficheCat').textContent =
       [oz.CATEGORIES[p.category], nomColl[p.collection_id]].filter(Boolean).join(' · ');
-    document.getElementById('ficheDesc').textContent = p.description || '';
+    var desc = document.getElementById('ficheDesc');
+    desc.textContent = p.description || '';
+    oz.replier(desc, document.getElementById('ficheLire'), 6);
 
     var images = [p.image_url].concat(p.gallery_urls || []).filter(Boolean);
     elImage.src = images[0] || '';

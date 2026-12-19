@@ -189,6 +189,17 @@ body.menu-ouvert{overflow:hidden;}
 .carte h3{font-size:13.5px;font-weight:500;margin-bottom:3px;}
 .carte .prix{font-size:13px;color:var(--gris);}
 
+/* ---------- texte replie ---------- */
+/* flex:none indispensable : overflow:hidden donne min-height:0 a un enfant
+   de conteneur flex, qui se reduit alors a zero des que la place manque. */
+.replie{flex:none;overflow:hidden;
+  -webkit-mask-image:linear-gradient(#000 72%,transparent);
+  mask-image:linear-gradient(#000 72%,transparent);}
+.lire-plus{align-self:flex-start;font-size:12px;letter-spacing:.09em;text-transform:uppercase;
+  color:inherit;opacity:.72;padding:2px 0;border-bottom:1px solid currentColor;
+  transition:opacity .2s;}
+.lire-plus:hover{opacity:1;}
+
 /* ---------- apparition au defilement ---------- */
 .monte{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.25,1);}
 .monte.vu{opacity:1;transform:none;}

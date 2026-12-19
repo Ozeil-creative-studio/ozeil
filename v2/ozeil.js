@@ -163,6 +163,37 @@
     return liste.slice(n).concat(liste.slice(0, n));
   };
 
+  // Replie un texte sur n lignes et n'affiche le bouton que s'il deborde
+  // vraiment. A rappeler a chaque changement de texte.
+  // -webkit-line-clamp exige display:-webkit-box, et un enfant de conteneur
+  // flex se fait "blockifier" : le decoupage tombait et le texte disparaissait.
+  // On borne donc la hauteur, mesuree depuis l'interligne reel de l'element.
+  oz.replier = function (texte, bouton, lignes) {
+    var n = lignes || 6;
+    texte.style.maxHeight = '';
+    texte.classList.remove('replie');
+    bouton.textContent = 'Lire plus';
+    bouton.hidden = true;
+
+    requestAnimationFrame(function () {
+      var interligne = parseFloat(getComputedStyle(texte).lineHeight);
+      if (!interligne) interligne = parseFloat(getComputedStyle(texte).fontSize) * 1.6;
+      var borne = Math.round(interligne * n);
+      if (texte.scrollHeight <= borne + 2) { delete texte.dataset.borne; return; }  // assez court
+      texte.dataset.borne = borne + 'px';
+      texte.style.maxHeight = texte.dataset.borne;
+      texte.classList.add('replie');
+      bouton.hidden = false;
+    });
+
+    bouton.onclick = function () {
+      if (!texte.dataset.borne) return;        // rien a replier : on ne touche a rien
+      var replie = texte.classList.toggle('replie');
+      texte.style.maxHeight = replie ? texte.dataset.borne : '';
+      bouton.textContent = replie ? 'Lire plus' : 'Lire moins';
+    };
+  };
+
   oz.CATEGORIES = {
     hoodie: 'Hoodie', tshirt: 'T-shirt', manche_longue: 'Manche longue',
     camisole: 'Camisole', maillot: 'Maillot', accessoire: 'Accessoire'

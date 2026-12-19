@@ -365,6 +365,7 @@ body.sigle3d .fond-sigle{display:none;}
       <div class="choix" id="vueChoix"></div>
     </div>
     <p class="vue-desc" id="vueDesc"></p>
+    <button class="lire-plus" type="button" id="vueLire" hidden>Lire plus</button>
     <div class="vue-actions">
       <a class="btn" id="vueAchat" href="#" target="_blank" rel="noopener">Commander</a>
       <a class="btn vide" href="/v2/boutique">Voir la boutique</a>
@@ -548,7 +549,9 @@ body.sigle3d .fond-sigle{display:none;}
     dernierFocus = document.activeElement;
     document.getElementById('vueNom').textContent = p.title || '';
     document.getElementById('vueCat').textContent = oz.CATEGORIES[p.category] || '';
-    document.getElementById('vueDesc').textContent = p.description || '';
+    var desc = document.getElementById('vueDesc');
+    desc.textContent = p.description || '';
+    oz.replier(desc, document.getElementById('vueLire'), 7);
 
     var photos = [p.image_url].concat(p.gallery_urls || []).filter(Boolean);
     var vu = 0;
