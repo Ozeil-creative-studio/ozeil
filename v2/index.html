@@ -99,12 +99,23 @@ body.sigle3d .fond-sigle{display:none;}
 .etat-vide{display:grid;place-items:center;height:100%;color:var(--gris-s);font-size:14px;padding:30px;text-align:center;}
 
 /* =============== categories =============== */
-.cats{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(12px,1.6vw,20px);}
-@media(max-width:860px){.cats{grid-template-columns:1fr 1fr;}}
-.cat{position:relative;border-radius:var(--r);border:1px solid var(--ligne);padding:26px 22px;min-height:150px;
-  display:flex;flex-direction:column;justify-content:flex-end;gap:5px;transition:var(--tr);}
-.cat:hover{background:var(--carte);}
-.cat .n{font-size:11px;letter-spacing:.16em;color:var(--gris);}
+/* Une bande, rien d'autre : pas de titre, pas de bouton. Les categories
+   affichees tournent d'un cran chaque mois. */
+.bande-cats{background:var(--noir);border-top:1px solid var(--ligne-s);}
+.bande-cats ul{display:grid;grid-template-columns:repeat(4,1fr);list-style:none;}
+.cat{display:flex;flex-direction:column;justify-content:center;gap:6px;
+  min-height:clamp(86px,9vw,116px);padding:clamp(16px,2vw,24px) clamp(14px,2vw,28px);
+  border-left:1px solid var(--ligne-s);color:var(--craie);transition:background .3s ease;}
+.bande-cats li:first-child .cat{border-left:0;}
+.cat:hover{background:rgba(255,255,255,.055);}
+.cat .n{font-size:10.5px;letter-spacing:.17em;text-transform:uppercase;color:var(--gris-s);}
+.cat .t{font-family:'Anton',sans-serif;text-transform:uppercase;letter-spacing:.012em;
+  font-size:clamp(15px,1.9vw,23px);line-height:1;}
+@media(max-width:760px){
+  .bande-cats ul{grid-template-columns:1fr 1fr;}
+  .bande-cats li:nth-child(odd) .cat{border-left:0;}
+  .bande-cats li:nth-child(n+3) .cat{border-top:1px solid var(--ligne-s);}
+}
 
 /* =============== a propos =============== */
 .apropos{display:grid;grid-template-columns:.85fr 1.15fr;gap:clamp(26px,5vw,72px);align-items:start;}
@@ -179,19 +190,13 @@ body.sigle3d .fond-sigle{display:none;}
 </section>
 
 
-<!-- ======================= CATÉGORIES ======================= -->
-<section class="clair sec" style="padding-bottom:0">
-  <div class="wrap">
-    <div class="entete monte">
-      <h2 class="titre t2">Par pièce</h2>
-      <a class="sur" href="/v2/boutique" style="border-bottom:1px solid currentColor;padding-bottom:3px">Tout voir</a>
-    </div>
-    <div class="cats monte" id="cats"></div>
-  </div>
+<!-- ======================= BANDE DES CATÉGORIES ======================= -->
+<section class="bande-cats sombre" aria-label="Catégories">
+  <ul id="cats"></ul>
 </section>
 
 <!-- ======================= UNE SÉLECTION ======================= -->
-<section class="clair sec" style="padding-top:clamp(44px,5vw,70px)">
+<section class="clair sec">
   <div class="wrap">
     <div class="entete monte">
       <h2 class="titre t2">Une sélection</h2>
@@ -421,13 +426,15 @@ body.sigle3d .fond-sigle{display:none;}
   var ordre = ['hoodie', 'tshirt', 'manche_longue', 'accessoire', 'camisole', 'maillot'];
   var comptes = {};
   enVente.forEach(function (p) { if (p.category) comptes[p.category] = (comptes[p.category] || 0) + 1; });
-  document.getElementById('cats').innerHTML = ordre
-    .filter(function (c) { return comptes[c]; })
+  // la bande tourne d'un cran chaque mois : avec plus de quatre categories
+  // remplies, ce sont les categories montrees qui changent, pas juste l'ordre
+  document.getElementById('cats').innerHTML = oz
+    .tourne(ordre.filter(function (c) { return comptes[c]; }))
     .slice(0, 4)
     .map(function (c) {
-      return '<a class="cat" href="/v2/boutique?cat=' + c + '">' +
+      return '<li><a class="cat" href="/v2/boutique?cat=' + c + '">' +
         '<span class="n">' + comptes[c] + (comptes[c] > 1 ? ' pièces' : ' pièce') + '</span>' +
-        '<span class="titre t3">' + oz.CATEGORIES[c] + '</span></a>';
+        '<span class="t">' + oz.CATEGORIES[c] + '</span></a></li>';
     }).join('');
 
   // ---------- une selection, pas tout le catalogue ----------
@@ -435,9 +442,9 @@ body.sigle3d .fond-sigle{display:none;}
   // plus de pieces differentes, et la boutique garde son role de catalogue complet.
   var dejaVus = {};
   vedettes.forEach(function (p) { dejaVus[p.id] = true; });
-  var selection = enVente.filter(function (p) { return !dejaVus[p.id]; })
-                         .concat(enVente.filter(function (p) { return dejaVus[p.id]; }))
-                         .slice(0, 8);
+  var selection = oz.tourne(enVente.filter(function (p) { return !dejaVus[p.id]; }), 3)
+                    .concat(enVente.filter(function (p) { return dejaVus[p.id]; }))
+                    .slice(0, 8);
 
   document.getElementById('compte').textContent = enVente.length + ' pièces au total';
   document.getElementById('nbPieces').textContent = enVente.length;

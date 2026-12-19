@@ -147,6 +147,22 @@
 
   oz.prix = function (n) { return Number(n).toFixed(2).replace('.', ',') + ' $'; };
 
+  // ---------- rotation mensuelle ----------
+  // Le site se renouvelle tout seul : une graine tiree du mois courant fait
+  // tourner les listes. Elle est la meme pour tout le monde, change le 1er du
+  // mois, et ne demande ni reglage ni stockage.
+  oz.graineDuMois = function () {
+    var d = new Date();
+    return d.getFullYear() * 12 + d.getMonth();
+  };
+
+  // Decale une liste d'un cran par mois, sans toucher a l'originale.
+  oz.tourne = function (liste, decalage) {
+    if (!liste.length) return liste.slice();
+    var n = ((oz.graineDuMois() + (decalage || 0)) % liste.length + liste.length) % liste.length;
+    return liste.slice(n).concat(liste.slice(0, n));
+  };
+
   oz.CATEGORIES = {
     hoodie: 'Hoodie', tshirt: 'T-shirt', manche_longue: 'Manche longue',
     camisole: 'Camisole', maillot: 'Maillot', accessoire: 'Accessoire'
