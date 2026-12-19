@@ -15,6 +15,8 @@
 
   var DRAPEAU = 'ozeil-arrivee';
   var FERME = 480, OUVRE = 620;
+  var BOUCLE = 3.6;          // secondes pour deux échanges
+  var UN_ECHANGE = BOUCLE * 0.44 * 1000;
   var FORME = 'M5339.415,2639.833C5339.415,2639.833 4868.66,3325.152 4681.608,3597.459C4633.474,3667.531 ' +
     '4567.194,3707.098 4497.948,3707.098C4219.282,3707.098 3499.403,3707.098 3499.403,3707.098C3499.403,3707.098 ' +
     '3971.378,3020.003 4157.935,2748.416C4205.605,2679.019 4271.246,2639.833 4339.826,2639.833L5339.415,2639.833Z';
@@ -142,12 +144,13 @@
       '.ozl.sort{opacity:0;}' +
       '.ozl-incline{position:relative;width:min(56vw,300px);aspect-ratio:5020.47/2820.02;transform-style:preserve-3d;' +
         'animation:ozlBalance 4.4s ease-in-out infinite alternate;}' +
-      '.ozl-piece{position:absolute;inset:0;transform-style:preserve-3d;}' +
+      '.ozl-piece,.ozl-ecart{position:absolute;inset:0;transform-style:preserve-3d;}' +
       '.ozl-piece svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;}' +
-      '.ozl-haut{animation:ozlDevant 2.1s infinite;}' +
-      '.ozl-bas{animation:ozlDerriere 2.1s infinite;}' +
+      '.ozl-haut,.ozl-bas{animation:ozlTour ' + BOUCLE + 's infinite;}' +
+      '.ozl-haut .ozl-ecart{animation:ozlEcartHaut ' + BOUCLE + 's infinite;}' +
+      '.ozl-bas .ozl-ecart{animation:ozlEcartBas ' + BOUCLE + 's infinite;}' +
       '@keyframes ozlBalance{from{transform:rotateX(20deg) rotateY(-28deg)}to{transform:rotateX(12deg) rotateY(-12deg)}}' +
-      echange('ozlDevant', 70) + echange('ozlDerriere', -70);
+      tour() + ecart('ozlEcartHaut', -10, -24, 75) + ecart('ozlEcartBas', 10, 24, -75);
     document.documentElement.appendChild(style);
 
     var el = document.createElement('div');
@@ -156,8 +159,8 @@
     el.setAttribute('aria-label', 'Chargement');
     el.innerHTML = '<div class="ozl-incline">' +
       '<div class="ozl-piece">' + relief(FORME, 'matrix(1.313223,0,0,.932973,-2892.95917,-8.003053)') + '</div>' +
-      '<div class="ozl-piece ozl-haut">' + relief(BARRE, 'matrix(1.095207,0,0,1.113619,-868.475429,-344.440076)') + '</div>' +
-      '<div class="ozl-piece ozl-bas">' + relief(BARRE, 'matrix(-1.095207,0,0,-1.113619,6690.855475,6249.951887)') + '</div>' +
+      '<div class="ozl-piece ozl-haut"><div class="ozl-ecart">' + relief(BARRE, 'matrix(1.095207,0,0,1.113619,-868.475429,-344.440076)') + '</div></div>' +
+      '<div class="ozl-piece ozl-bas"><div class="ozl-ecart">' + relief(BARRE, 'matrix(-1.095207,0,0,-1.113619,6690.855475,6249.951887)') + '</div></div>' +
       '</div>';
     document.documentElement.appendChild(el);
     return {
@@ -169,18 +172,22 @@
     };
   }
 
-  // deux échanges par boucle ; chaque barre fait un demi-tour autour du centre,
-  // l'une en passant devant, l'autre derrière
-  function echange(nom, z) {
-    function t(angle, profondeur) {
-      return 'transform:translateZ(' + profondeur + 'px) rotateZ(' + angle + 'deg);';
-    }
-    return '@keyframes ' + nom + '{' +
-      '0%,7%{' + t(0, 0) + 'animation-timing-function:cubic-bezier(.5,0,1,.6)}' +
-      '25%{' + t(90, z) + 'animation-timing-function:cubic-bezier(0,.4,.5,1)}' +
-      '43%,57%{' + t(180, 0) + 'animation-timing-function:cubic-bezier(.5,0,1,.6)}' +
-      '75%{' + t(270, z) + 'animation-timing-function:cubic-bezier(0,.4,.5,1)}' +
-      '93%,100%{' + t(360, 0) + '}}';
+  // Deux échanges par boucle. Chaque barre fait un demi-tour autour du centre ;
+  // pendant ce temps elle s’écarte du reste, l’une vers l’avant, l’autre vers
+  // l’arrière, puis revient se poser à la place de l’autre.
+  function tour() {
+    var doux = 'animation-timing-function:cubic-bezier(.6,0,.4,1)}';
+    return '@keyframes ozlTour{' +
+      '0%,6%{transform:rotateZ(0deg);' + doux +
+      '44%,56%{transform:rotateZ(180deg);' + doux +
+      '94%,100%{transform:rotateZ(360deg)}}';
+  }
+  // x, y en % du sigle, dans le repère de la barre : toujours vers l’extérieur
+  function ecart(nom, x, y, z) {
+    var loin = '{transform:translate3d(' + x + '%,' + y + '%,' + z + 'px);animation-timing-function:ease-in-out}';
+    var pose = '{transform:translate3d(0,0,0);animation-timing-function:ease-in-out}';
+    return '@keyframes ' + nom + '{0%,6%' + pose + '20%,30%' + loin + '44%,56%' + pose +
+      '70%,80%' + loin + '94%,100%' + pose + '}';
   }
 
   // prête = page chargée, produits affichés, images visibles arrivées
@@ -220,7 +227,7 @@
     } else {
       (function attendre() {
         var trop = Date.now() - debut > 7000;          // jamais plus de 7 s
-        var assez = !montre || Date.now() - depuis > 1100;  // au moins un échange
+        var assez = !montre || Date.now() - depuis > UN_ECHANGE;  // au moins un échange
         if ((pretes() || trop) && assez) return decouvrir();
         if (!montre && Date.now() - debut > 350) montrer();
         setTimeout(attendre, 80);
