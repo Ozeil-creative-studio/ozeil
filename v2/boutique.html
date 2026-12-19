@@ -36,6 +36,7 @@
   border-radius:999px;border:1px solid var(--ligne-c);transition:var(--tr);white-space:nowrap;}
 .pill:hover{border-color:var(--encre);}
 .pill[aria-pressed="true"]{background:var(--encre);color:var(--papier);border-color:var(--encre);}
+.pill.vide{opacity:.45;}
 .tri{display:flex;align-items:center;gap:9px;font-size:12px;color:var(--gris-c);}
 .tri .choix{display:flex;gap:4px;}
 .tri button{font-size:11.5px;padding:7px 12px;border-radius:999px;
@@ -117,7 +118,7 @@
   </div>
   <div class="wrap">
     <ul class="grille" id="grille"></ul>
-    <p class="rien" id="rien" hidden>Aucune pièce dans cette catégorie.</p>
+    <p class="rien" id="rien" hidden>Rien dans cette catégorie pour l&rsquo;instant — elle se remplira.</p>
   </div>
 </section>
 
@@ -186,9 +187,12 @@
   }).join('');
 
   // ---------- filtres ----------
-  var present = {};
-  produits.forEach(function (p) { if (p.category) present[p.category] = true; });
-  var cats = [''].concat(Object.keys(oz.CATEGORIES).filter(function (c) { return present[c]; }));
+  // Toutes les categories, meme celles encore vides : la bande de l'accueil les
+  // propose, la boutique doit donc pouvoir les honorer. Sans ca le filtre etait
+  // silencieusement ignore et le visiteur recevait tout le catalogue.
+  var compte = {};
+  produits.forEach(function (p) { if (p.category) compte[p.category] = (compte[p.category] || 0) + 1; });
+  var cats = [''].concat(Object.keys(oz.CATEGORIES));
 
   var params = new URLSearchParams(location.search);
   var catActive = params.get('cat') || '';
@@ -196,8 +200,8 @@
   if (!cats.includes(catActive)) catActive = '';
 
   document.getElementById('pills').innerHTML = cats.map(function (c) {
-    return '<button class="pill" type="button" data-cat="' + c + '" aria-pressed="' +
-      (c === catActive) + '">' + (c ? oz.CATEGORIES[c] : 'Tout') + '</button>';
+    return '<button class="pill' + (c && !compte[c] ? ' vide' : '') + '" type="button" data-cat="' + c +
+      '" aria-pressed="' + (c === catActive) + '">' + (c ? oz.CATEGORIES[c] : 'Tout') + '</button>';
   }).join('');
 
   var TRIS = [

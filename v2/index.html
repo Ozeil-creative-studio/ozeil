@@ -109,6 +109,8 @@ body.sigle3d .fond-sigle{display:none;}
 .bande-cats li:first-child .cat{border-left:0;}
 .cat:hover{background:rgba(255,255,255,.055);}
 .cat .n{font-size:10.5px;letter-spacing:.17em;text-transform:uppercase;color:var(--gris-s);}
+.cat.vide .t{opacity:.5;}
+.cat.vide .n{color:#8E8E94;}
 .cat .t{font-family:'Anton',sans-serif;text-transform:uppercase;letter-spacing:.012em;
   font-size:clamp(15px,1.9vw,23px);line-height:1;}
 @media(max-width:760px){
@@ -426,14 +428,15 @@ body.sigle3d .fond-sigle{display:none;}
   var ordre = ['hoodie', 'tshirt', 'manche_longue', 'accessoire', 'camisole', 'maillot'];
   var comptes = {};
   enVente.forEach(function (p) { if (p.category) comptes[p.category] = (comptes[p.category] || 0) + 1; });
-  // la bande tourne d'un cran chaque mois : avec plus de quatre categories
-  // remplies, ce sont les categories montrees qui changent, pas juste l'ordre
-  document.getElementById('cats').innerHTML = oz
-    .tourne(ordre.filter(function (c) { return comptes[c]; }))
+  // Les six categories tournent, y compris celles encore vides : elles se
+  // rempliront. Avec six pour quatre places, l'ensemble montre change chaque
+  // mois, pas seulement son ordre.
+  document.getElementById('cats').innerHTML = oz.tourne(ordre)
     .slice(0, 4)
     .map(function (c) {
-      return '<li><a class="cat" href="/v2/boutique?cat=' + c + '">' +
-        '<span class="n">' + comptes[c] + (comptes[c] > 1 ? ' pièces' : ' pièce') + '</span>' +
+      var n = comptes[c] || 0;
+      return '<li><a class="cat' + (n ? '' : ' vide') + '" href="/v2/boutique?cat=' + c + '">' +
+        '<span class="n">' + (n ? n + (n > 1 ? ' pièces' : ' pièce') : 'Bientôt') + '</span>' +
         '<span class="t">' + oz.CATEGORIES[c] + '</span></a></li>';
     }).join('');
 
