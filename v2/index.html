@@ -878,7 +878,7 @@ function demarre3d() {
   })();
 }
 
-(function attends(n) {
+if (window.top === window) (function attends(n) {
   if (document.getElementById('oz-sigle')) return demarre3d();
   if (n > 60) return;                       // ~3 s : on renonce, le SVG plat reste
   setTimeout(function () { attends(n + 1); }, 50);
