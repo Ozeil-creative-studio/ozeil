@@ -148,11 +148,11 @@
       '.ozl-piece,.ozl-ecart{position:absolute;inset:0;transform-style:preserve-3d;}' +
       '.ozl-piece svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;}' +
       '.ozl-haut,.ozl-bas{animation:ozlTour ' + BOUCLE + 's infinite;}' +
-      '.ozl-point{animation:ozlPoint ' + BOUCLE + 's infinite;}' +
+      '.ozl-point{animation:ozlPoint ' + BOUCLE + 's infinite,ozlAvance ' + BOUCLE + 's infinite;}' +
       '.ozl-haut .ozl-ecart{animation:ozlEcartHaut ' + BOUCLE + 's infinite;}' +
       '.ozl-bas .ozl-ecart{animation:ozlEcartBas ' + BOUCLE + 's infinite;}' +
       '@keyframes ozlBalance{from{transform:rotateX(20deg) rotateY(-28deg)}to{transform:rotateX(12deg) rotateY(-12deg)}}' +
-      tour() + ecart('ozlEcartHaut', -10, -24, 75) + ecart('ozlEcartBas', 10, 24, -75);
+      tour() + ecart('ozlEcartHaut', -12, -52, 75) + ecart('ozlEcartBas', 12, 52, -75);
     document.documentElement.appendChild(style);
 
     var el = document.createElement('div');
@@ -186,21 +186,25 @@
   // Ensuite elles ne bougent plus et c’est le point central qui tourne.
   // Le sigle est le même après un demi-tour : la boucle reprend sans saut.
   function tour() {
-    var doux = 'animation-timing-function:cubic-bezier(.6,0,.4,1)}';
     return '@keyframes ozlTour{' +
-      '0%,6%{transform:rotateZ(0deg);' + doux +
-      '44%,100%{transform:rotateZ(180deg)}}' +
-      // le point s’avance un peu pour passer devant les barres en tournant
+      '0%,8%{transform:rotateZ(0deg);animation-timing-function:cubic-bezier(.5,0,.5,1)}' +
+      '42%,100%{transform:rotateZ(180deg)}}' +
+      // Le point tourne d’un seul trait : une seule étape pour la rotation. Il
+      // s’avance en même temps pour passer devant les barres, avec sa propre
+      // animation pour ne pas couper le mouvement en deux.
       '@keyframes ozlPoint{' +
-      '0%,56%{transform:translateZ(0) rotateZ(0deg);' + doux +
-      '75%{transform:translateZ(55px) rotateZ(90deg);' + doux +
-      '94%,100%{transform:translateZ(0) rotateZ(180deg)}}';
+      '0%,56%{rotate:0deg;animation-timing-function:cubic-bezier(.45,0,.55,1)}' +
+      '94%,100%{rotate:180deg}}' +
+      '@keyframes ozlAvance{' +
+      '0%,56%{translate:0 0 0px;animation-timing-function:ease-in-out}' +
+      '75%{translate:0 0 55px;animation-timing-function:ease-in-out}' +
+      '94%,100%{translate:0 0 0px}}';
   }
   // x, y en % du sigle, dans le repère de la barre : toujours vers l’extérieur
   function ecart(nom, x, y, z) {
     var loin = '{transform:translate3d(' + x + '%,' + y + '%,' + z + 'px);animation-timing-function:ease-in-out}';
     var pose = '{transform:translate3d(0,0,0);animation-timing-function:ease-in-out}';
-    return '@keyframes ' + nom + '{0%,6%' + pose + '20%,30%' + loin + '44%,100%' + pose + '}';
+    return '@keyframes ' + nom + '{0%,6%' + pose + '19%,31%' + loin + '44%,100%' + pose + '}';
   }
 
   // prête = page chargée, produits affichés, images visibles arrivées
