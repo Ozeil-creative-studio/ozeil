@@ -89,17 +89,17 @@ body{padding-top:var(--nav-espace);}
   .nav .marque .lock,.nav .marque .sigle{transition:opacity .22s ease;}
   .nav.reduite .marque .lock{opacity:0;position:absolute;left:50%;transform:translateX(-50%);}
   .nav.reduite .marque .sigle{display:block;opacity:1;}
-  .nav.reduite:hover .marque .lock,.nav.reduite:focus-within .marque .lock{
+  .nav.reduite.ouverte .marque .lock,.nav.reduite:focus-within .marque .lock{
     opacity:1;position:static;transform:none;transition:opacity .3s ease .22s;}
-  .nav.reduite:hover .marque .sigle,.nav.reduite:focus-within .marque .sigle{
+  .nav.reduite.ouverte .marque .sigle,.nav.reduite:focus-within .marque .sigle{
     display:none;}
 }
-.nav.reduite:hover,.nav.reduite:focus-within{width:min(1300px,94vw);}
+.nav.reduite.ouverte,.nav.reduite:focus-within{width:min(1300px,94vw);}
 
 /* le contenu s'efface pendant la retraction et revient une fois la barre ouverte */
 .nav ul,.nav .fin{transition:opacity .3s ease;}
 .nav.reduite ul,.nav.reduite .fin{opacity:0;pointer-events:none;transition:opacity .22s ease;}
-.nav.reduite:hover ul,.nav.reduite:hover .fin,
+.nav.reduite.ouverte ul,.nav.reduite.ouverte .fin,
 .nav.reduite:focus-within ul,.nav.reduite:focus-within .fin{
   opacity:1;pointer-events:auto;transition:opacity .3s ease .2s;}
 .nav .in{width:auto;height:var(--h);margin:0;padding:0 clamp(18px,2.4vw,32px);

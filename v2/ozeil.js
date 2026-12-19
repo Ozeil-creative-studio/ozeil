@@ -101,8 +101,47 @@
         if (performance.now() < fin) suivi = requestAnimationFrame(trame);
       })();
     }
-    n.addEventListener('pointerenter', suisLaLargeur);
-    n.addEventListener('pointerleave', suisLaLargeur);
+    // ---- halo d'ouverture et fermeture retardee ----
+    // La zone sensible deborde la barre, pour ne pas la refermer des que le
+    // curseur frole le bord. Et on attend avant de refermer, pour qu'un
+    // passage rapide de la souris ne la fasse pas disparaitre.
+    var MARGE = 26;      // debordement de la zone sensible, en pixels
+    var DELAI = 1800;    // attente avant refermeture, en millisecondes
+    var fermeture = null, enAttente = false;
+
+    function dansLeHalo(x, y) {
+      var r = n.getBoundingClientRect();
+      return x >= r.left - MARGE && x <= r.right + MARGE &&
+             y >= r.top - MARGE && y <= r.bottom + MARGE;
+    }
+    function ouvre() {
+      clearTimeout(fermeture);
+      if (n.classList.contains('ouverte')) return;
+      n.classList.add('ouverte');
+      suisLaLargeur();
+    }
+    function fermePlusTard() {
+      if (!n.classList.contains('ouverte')) return;
+      clearTimeout(fermeture);
+      fermeture = setTimeout(function () {
+        n.classList.remove('ouverte');
+        suisLaLargeur();
+      }, DELAI);
+    }
+    document.addEventListener('pointermove', function (e) {
+      if (e.pointerType === 'touch') return;          // pas de survol au doigt
+      if (enAttente) return;
+      enAttente = true;
+      var x = e.clientX, y = e.clientY;
+      requestAnimationFrame(function () {             // une mesure par trame, pas par pixel
+        enAttente = false;
+        if (!n.classList.contains('reduite')) return;
+        if (dansLeHalo(x, y)) ouvre(); else fermePlusTard();
+      });
+    }, { passive: true });
+    // au clavier : la barre reste ouverte tant qu'un lien a le focus
+    n.addEventListener('focusin', ouvre);
+    n.addEventListener('focusout', fermePlusTard);
     window.addEventListener('scroll', function () {
       if (Math.abs(window.scrollY - 40) < 120) suisLaLargeur();
     }, { passive: true });
