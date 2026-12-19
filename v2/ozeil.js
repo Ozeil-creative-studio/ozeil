@@ -106,7 +106,7 @@
     // curseur frole le bord. Et on attend avant de refermer, pour qu'un
     // passage rapide de la souris ne la fasse pas disparaitre.
     var MARGE = 26;      // debordement de la zone sensible, en pixels
-    var DELAI = 1800;    // attente avant refermeture, en millisecondes
+    var DELAI = 500;     // attente avant refermeture, en millisecondes
     var fermeture = null, enAttente = false;
 
     function dansLeHalo(x, y) {
