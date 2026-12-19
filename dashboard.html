@@ -48,6 +48,7 @@
     <button class="admin-tab active" type="button" data-tab="productsSection">Produits</button>
     <button class="admin-tab" type="button" data-tab="collectionsSection">Collections</button>
     <button class="admin-tab" type="button" data-tab="promoSection">Annonce</button>
+    <button class="admin-tab" type="button" data-tab="sectionsSection">Sections du site</button>
     <button class="admin-tab" type="button" data-tab="journeySection">The Switch <span id="journeyPendingBadge" class="admin-badge pending" style="display:none;margin:0 0 0 6px;"></span></button>
   </div>
 
@@ -152,6 +153,19 @@
     </form>
   </section>
 
+  <section class="admin-section" id="sectionsSection">
+    <div class="admin-section-head">
+      <h2>Accueil &mdash; Une s&eacute;lection</h2>
+      <div class="right"><span id="selectionCount"></span></div>
+    </div>
+    <p class="empty-note" style="text-align:left;padding:0 0 18px;">
+      Cette section de l&rsquo;accueil tire huit produits au hasard, et le tirage change chaque mois.
+      Activez l&rsquo;interrupteur d&rsquo;un produit pour qu&rsquo;il n&rsquo;y apparaisse jamais.
+      Cela ne le retire ni de la boutique ni de l&rsquo;accueil en haut de page.
+    </p>
+    <div class="admin-list" id="selectionList"></div>
+  </section>
+
   <section class="admin-section" id="journeySection">
     <div class="admin-section-head">
       <h2>The Switch</h2>
@@ -237,6 +251,15 @@
           <option value="meilleur_vendeur">Meilleur vendeur</option>
         </select>
         <p class="empty-note" style="text-align:left;padding:6px 0 0;">La section "Nouveauté" de l'accueil affiche automatiquement le dernier produit ajouté — rien à choisir ici.</p>
+      </div>
+
+      <div id="productHorsSelectionChamp" style="margin:0 0 22px;">
+        <label class="admin-switch" style="margin:0;">
+          <input id="productHorsSelection" type="checkbox">
+          <span class="admin-switch-track"></span>
+          <span class="admin-switch-label">Jamais dans la s&eacute;lection de l&rsquo;accueil</span>
+        </label>
+        <p class="empty-note" style="text-align:left;padding:6px 0 0;">Se retrouve aussi dans l&rsquo;onglet &laquo;&nbsp;Sections du site&nbsp;&raquo;.</p>
       </div>
 
       <button class="btn btn-primary" type="submit" id="productSubmitBtn">Ajouter</button>
@@ -445,6 +468,7 @@
     document.getElementById('productSubmitBtn').textContent = 'Ajouter';
     document.getElementById('productThumbPreview').innerHTML = '<span>Aperçu de l\'image</span>';
     document.getElementById('productMsg').textContent = '';
+    document.getElementById('productHorsSelection').checked = false;
     renderProductGalleryPreview();
     renderProductVariants();
   }
@@ -467,6 +491,7 @@
     document.getElementById('productCategory').value = p.category || '';
     document.getElementById('productCollection').value = p.collection_id || '';
     document.getElementById('productFeatured').value = p.featured_slot || '';
+    document.getElementById('productHorsSelection').checked = !!p.hors_selection;
     var preview = document.getElementById('productThumbPreview');
     preview.innerHTML = p.image_url ? '<img src="' + p.image_url + '" alt="">' : '<span>Aperçu de l\'image</span>';
     renderProductGalleryPreview();
@@ -508,6 +533,100 @@
     }
     renderProductGalleryPreview();
   });
+
+  // La colonne hors_selection peut ne pas encore exister si le SQL n'a pas ete
+  // passe. On le verifie une fois : sans ce garde-fou, enregistrer un produit
+  // echouerait entierement au lieu de simplement ignorer le reglage.
+  var colonneSelection = null;
+  async function selectionDisponible() {
+    if (colonneSelection === null) {
+      var essai = await sb.from('products').select('hors_selection').limit(1);
+      colonneSelection = !essai.error;
+    }
+    return colonneSelection;
+  }
+
+  async function renderSelection() {
+    var liste = document.getElementById('selectionList');
+    var compteur = document.getElementById('selectionCount');
+    liste.innerHTML = '';
+    compteur.textContent = '';
+
+    if (!(await selectionDisponible())) {
+      liste.innerHTML = '<p class="empty-note">Le réglage n\'est pas encore disponible : la colonne <code>hors_selection</code> manque dans la base. Passez le SQL fourni, puis rechargez cette page.</p>';
+      return;
+    }
+
+    var res = await sb.from('products').select('*').order('created_at', { ascending: false });
+    if (res.error) { liste.innerHTML = '<p class="empty-note">Erreur de chargement.</p>'; return; }
+    var produits = (res.data || []).filter(function (p) { return Number(p.price) > 0; });
+    if (!produits.length) { liste.innerHTML = '<p class="empty-note">Aucun produit pour l\'instant.</p>'; return; }
+
+    function majCompteur() {
+      var exclus = produits.filter(function (p) { return p.hors_selection; }).length;
+      var restants = produits.length - exclus;
+      compteur.textContent = restants + (restants > 1 ? ' produits possibles' : ' produit possible') +
+        (exclus ? ' \u00b7 ' + exclus + ' exclu' + (exclus > 1 ? 's' : '') : '');
+      compteur.style.color = restants === 0 ? '#c0392b' : '';
+    }
+    majCompteur();
+
+    produits.forEach(function (p) {
+      var row = document.createElement('div');
+      row.className = 'admin-row';
+
+      var img = document.createElement('img');
+      img.src = p.image_url || '';
+      img.alt = '';
+      row.appendChild(img);
+
+      var info = document.createElement('div');
+      info.className = 'info';
+      var h4 = document.createElement('h4');
+      h4.textContent = p.title;
+      var span = document.createElement('span');
+      info.appendChild(h4);
+      info.appendChild(span);
+      row.appendChild(info);
+
+      var actions = document.createElement('div');
+      actions.className = 'actions';
+      var label = document.createElement('label');
+      label.className = 'admin-switch';
+      var input = document.createElement('input');
+      input.type = 'checkbox';
+      input.checked = !!p.hors_selection;
+      var track = document.createElement('span');
+      track.className = 'admin-switch-track';
+      var texte = document.createElement('span');
+      texte.className = 'admin-switch-label';
+      function majTexte() { texte.textContent = input.checked ? 'Jamais affiché' : 'Peut apparaître'; }
+      majTexte();
+      span.textContent = formatPrice(p.price);
+
+      input.addEventListener('change', async function () {
+        input.disabled = true;
+        var voulu = input.checked;
+        var r = await sb.from('products').update({ hors_selection: voulu }).eq('id', p.id);
+        input.disabled = false;
+        if (r.error) {                       // on remet l'interrupteur comme avant
+          input.checked = !voulu;
+          alert('Enregistrement impossible : ' + r.error.message);
+          return;
+        }
+        p.hors_selection = voulu;
+        majTexte();
+        majCompteur();
+      });
+
+      label.appendChild(input);
+      label.appendChild(track);
+      label.appendChild(texte);
+      actions.appendChild(label);
+      row.appendChild(actions);
+      liste.appendChild(row);
+    });
+  }
 
   async function renderProducts() {
     var res = await sb.from('products').select('*').order('created_at', { ascending: false });
@@ -612,6 +731,9 @@
         gallery_urls: productGalleryUrls,
         variants: variants
       };
+      if (await selectionDisponible()) {
+        payload.hors_selection = document.getElementById('productHorsSelection').checked;
+      }
 
       // only one product may hold a given featured slot at a time
       if (featuredSlot) {
@@ -633,6 +755,7 @@
       resetProductForm();
       closeProductModal();
       renderProducts();
+      renderSelection();
     } catch (err) {
       msg.className = 'admin-msg error';
       msg.textContent = "Erreur : " + (err.message || 'impossible d\'enregistrer.');
@@ -1043,6 +1166,7 @@
     if (!ok) return;
     await renderCollections();
     await renderProducts();
+    await renderSelection();
     await renderJourney();
     var promo = await loadPromo();
     if (promo) fillPromoForm(promo);

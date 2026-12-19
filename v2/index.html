@@ -525,7 +525,10 @@ body.sigle3d .fond-sigle{display:none;}
   // Tirage au sort, pas rotation : aucune suite previsible d'un mois a l'autre.
   // Le hasard est seme par le mois, donc la page ne bouge pas d'un rechargement
   // a l'autre et reste la meme pour tout le monde.
-  var selection = oz.melange(enVente, 3).slice(0, 8);
+  // hors_selection vaut undefined tant que la colonne n'existe pas en base :
+  // la section continue alors d'afficher tout le monde plutot que de se vider.
+  var eligibles = enVente.filter(function (p) { return !p.hors_selection; });
+  var selection = oz.melange(eligibles, 3).slice(0, 8);
 
   document.getElementById('compte').textContent = enVente.length + ' pièces au total';
   document.getElementById('nbPieces').textContent = enVente.length;
