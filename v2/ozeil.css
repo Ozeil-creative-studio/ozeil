@@ -44,6 +44,22 @@ ul,ol{list-style:none;}
 .clair{background:var(--papier);color:var(--encre);--ligne:var(--ligne-c);--gris:var(--gris-c);--carte:#fff;}
 .sec{padding:clamp(66px,8.5vw,118px) 0;}
 
+/* ---------- la forme du sigle, enorme et tres pale, en fond de section ----------
+   data-forme sur la section, et --f-* pour la placer. Un masque plutot qu'une
+   image : la forme prend ainsi la couleur du texte de la section, donc sombre
+   sur le papier et claire sur le noir, sans deuxieme fichier. */
+.sec[data-forme]{position:relative;overflow:hidden;isolation:isolate;}
+.sec[data-forme]::before{content:'';position:absolute;z-index:0;pointer-events:none;
+  top:var(--f-haut,auto);right:var(--f-droite,auto);
+  bottom:var(--f-bas,auto);left:var(--f-gauche,auto);
+  width:var(--f-large,76%);aspect-ratio:2416.35 / 995.73;
+  background:currentColor;opacity:var(--f-opacite,.045);
+  -webkit-mask:url('/v2/ozeil-element.svg') center/contain no-repeat;
+  mask:url('/v2/ozeil-element.svg') center/contain no-repeat;
+  transform:rotate(var(--f-angle,0deg));}
+.sec[data-forme] > .wrap{position:relative;z-index:1;}
+@media(max-width:760px){.sec[data-forme]::before{width:var(--f-large-mob,128%);}}
+
 /* ---------- typographie ---------- */
 .titre{font-family:'Anton',Impact,sans-serif;font-weight:400;line-height:1;
   letter-spacing:.008em;text-transform:uppercase;}
