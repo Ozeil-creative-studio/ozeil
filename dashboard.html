@@ -48,6 +48,7 @@
     <button class="admin-tab active" type="button" data-tab="productsSection">Produits</button>
     <button class="admin-tab" type="button" data-tab="collectionsSection">Collections</button>
     <button class="admin-tab" type="button" data-tab="promoSection">Annonce</button>
+    <button class="admin-tab" type="button" data-tab="messagesSection">Messages <span id="messagesBadge" class="admin-badge pending" style="display:none;margin:0 0 0 6px;"></span></button>
     <button class="admin-tab" type="button" data-tab="sectionsSection">Sections du site</button>
     <button class="admin-tab" type="button" data-tab="journeySection">The Switch <span id="journeyPendingBadge" class="admin-badge pending" style="display:none;margin:0 0 0 6px;"></span></button>
   </div>
@@ -151,6 +152,18 @@
       <button class="btn btn-primary" type="submit" id="promoSubmitBtn">Enregistrer</button>
       <p class="admin-msg" id="promoMsg"></p>
     </form>
+  </section>
+
+  <section class="admin-section" id="messagesSection">
+    <div class="admin-section-head">
+      <h2>Messages</h2>
+      <div class="right"><span id="messagesCount"></span></div>
+    </div>
+    <p class="empty-note" style="text-align:left;padding:0 0 18px;">
+      Envoy&eacute;s depuis la section &laquo;&nbsp;Nous &eacute;crire&nbsp;&raquo; du site. R&eacute;pondez par courriel&nbsp;:
+      cliquez l&rsquo;adresse pour ouvrir votre messagerie.
+    </p>
+    <div class="admin-list" id="messagesList"></div>
   </section>
 
   <section class="admin-section" id="sectionsSection">
@@ -544,6 +557,84 @@
       colonneSelection = !essai.error;
     }
     return colonneSelection;
+  }
+
+  async function renderMessages() {
+    var liste = document.getElementById('messagesList');
+    var compteur = document.getElementById('messagesCount');
+    var pastille = document.getElementById('messagesBadge');
+    liste.innerHTML = '';
+
+    var res = await sb.from('messages').select('*').order('created_at', { ascending: false });
+    if (res.error) {
+      liste.innerHTML = '<p class="empty-note">La table <code>messages</code> manque dans la base. Passez le SQL fourni, puis rechargez cette page.</p>';
+      compteur.textContent = '';
+      pastille.style.display = 'none';
+      return;
+    }
+    var messages = res.data || [];
+    var nonLus = messages.filter(function (m) { return !m.lu; }).length;
+    compteur.textContent = messages.length + (messages.length > 1 ? ' messages' : ' message') +
+      (nonLus ? ' · ' + nonLus + ' non lu' + (nonLus > 1 ? 's' : '') : '');
+    pastille.textContent = nonLus || '';
+    pastille.style.display = nonLus ? '' : 'none';
+
+    if (!messages.length) { liste.innerHTML = '<p class="empty-note">Aucun message pour l\'instant.</p>'; return; }
+
+    messages.forEach(function (m) {
+      var row = document.createElement('div');
+      row.className = 'admin-row';
+      row.style.alignItems = 'flex-start';
+      if (!m.lu) row.style.borderLeft = '3px solid var(--gold)';
+
+      var info = document.createElement('div');
+      info.className = 'info';
+      var h4 = document.createElement('h4');
+      var quand = new Date(m.created_at).toLocaleDateString('fr-CA', { day: 'numeric', month: 'long', year: 'numeric' });
+      h4.textContent = (m.prenom ? m.prenom + ' — ' : '') + quand;
+      var lien = document.createElement('a');
+      lien.href = 'mailto:' + m.courriel + '?subject=' + encodeURIComponent('Re : ton message à Ozeil');
+      lien.textContent = m.courriel;
+      lien.style.cssText = 'display:block;font-size:13px;color:var(--gold);margin:2px 0 8px;';
+      var texte = document.createElement('p');
+      texte.textContent = m.message;
+      texte.style.cssText = 'margin:0;font-size:14px;line-height:1.65;color:var(--text-soft);white-space:pre-wrap;';
+      info.appendChild(h4);
+      info.appendChild(lien);
+      info.appendChild(texte);
+      row.appendChild(info);
+
+      var actions = document.createElement('div');
+      actions.className = 'actions';
+      var lu = document.createElement('button');
+      lu.type = 'button';
+      lu.className = 'btn btn-ghost';
+      lu.style.cssText = 'padding:8px 14px;font-size:12px;white-space:nowrap;';
+      lu.textContent = m.lu ? 'Marquer non lu' : 'Marquer lu';
+      lu.addEventListener('click', async function () {
+        lu.disabled = true;
+        var r = await sb.from('messages').update({ lu: !m.lu }).eq('id', m.id);
+        lu.disabled = false;
+        if (r.error) { alert('Impossible : ' + r.error.message); return; }
+        m.lu = !m.lu;
+        renderMessages();
+      });
+      var sup = document.createElement('button');
+      sup.type = 'button';
+      sup.className = 'admin-icon-btn danger';
+      sup.setAttribute('aria-label', 'Supprimer');
+      sup.innerHTML = '<svg><use href="#icon-trash"/></svg>';
+      sup.addEventListener('click', async function () {
+        if (!confirm('Supprimer ce message ? Il sera perdu.')) return;
+        var r = await sb.from('messages').delete().eq('id', m.id);
+        if (r.error) { alert('Impossible : ' + r.error.message); return; }
+        renderMessages();
+      });
+      actions.appendChild(lu);
+      actions.appendChild(sup);
+      row.appendChild(actions);
+      liste.appendChild(row);
+    });
   }
 
   async function renderSelection() {
@@ -1167,6 +1258,7 @@
     await renderCollections();
     await renderProducts();
     await renderSelection();
+    await renderMessages();
     await renderJourney();
     var promo = await loadPromo();
     if (promo) fillPromoForm(promo);

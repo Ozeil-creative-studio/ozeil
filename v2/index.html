@@ -145,6 +145,25 @@ body.sigle3d .fond-sigle{display:none;}
   border:1px solid var(--ligne);border-radius:var(--r);font-size:12px;
   letter-spacing:.1em;text-transform:uppercase;transition:var(--tr);white-space:nowrap;}
 .reseaux a:hover{background:var(--encre);color:var(--papier);border-color:var(--encre);}
+/* ---------- formulaire de contact ---------- */
+.ecrire{margin-top:clamp(34px,4.4vw,58px);display:grid;gap:14px;max-width:620px;}
+.ecrire .duo{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+@media(max-width:560px){.ecrire .duo{grid-template-columns:1fr;}}
+.champ{display:grid;gap:7px;}
+.champ span{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gris);}
+.champ input,.champ textarea{
+  width:100%;font:inherit;font-size:15px;color:var(--encre);
+  background:rgba(14,14,15,.035);border:1px solid var(--ligne);border-radius:var(--r);
+  padding:13px 15px;transition:border-color .2s,background .2s;}
+.champ textarea{resize:vertical;min-height:118px;line-height:1.6;}
+.champ input:focus,.champ textarea:focus{outline:none;border-color:var(--encre);background:transparent;}
+.ecrire .pied-form{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:4px;}
+.ecrire .btn[disabled]{opacity:.5;cursor:default;}
+.reponse{font-size:13.5px;line-height:1.6;}
+.reponse.ok{color:#1d7a4c;}
+.reponse.non{color:#b3261e;}
+/* piege a robots : jamais montre, jamais annonce aux lecteurs d'ecran */
+.leurre{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;}
 .sombre .reseaux a:hover{background:var(--craie);color:var(--noir);border-color:var(--craie);}
 
 /* =============== la vue produit, plein ecran =============== */
@@ -351,6 +370,24 @@ a.projet:hover::before{transform:scale(1.05);opacity:.2;}
         <a href="https://www.tiktok.com/@ozeil_officiel" target="_blank" rel="noopener">TikTok</a>
       </div>
     </div>
+
+    <form class="ecrire monte" id="formEcrire" novalidate>
+      <div class="duo">
+        <label class="champ"><span>Prénom</span>
+          <input id="eNom" type="text" autocomplete="given-name" maxlength="80"></label>
+        <label class="champ"><span>Courriel</span>
+          <input id="eMail" type="email" autocomplete="email" maxlength="160" required></label>
+      </div>
+      <label class="champ"><span>Message</span>
+        <textarea id="eMsg" rows="5" maxlength="4000" required></textarea></label>
+      <div class="leurre" aria-hidden="true">
+        <label>Ne pas remplir<input id="eLeurre" type="text" tabindex="-1" autocomplete="off"></label>
+      </div>
+      <div class="pied-form">
+        <button class="btn" type="submit" id="eEnvoi">Envoyer</button>
+        <p class="reponse" id="eReponse" role="status"></p>
+      </div>
+    </form>
   </div>
 </section>
 
@@ -680,6 +717,56 @@ a.projet:hover::before{transform:scale(1.05);opacity:.2;}
     });
   });
 
+})();
+</script>
+
+
+<script>
+// ===== formulaire de contact =====
+(function () {
+  var f = document.getElementById('formEcrire');
+  if (!f) return;
+  var bouton = document.getElementById('eEnvoi');
+  var reponse = document.getElementById('eReponse');
+
+  function dis(texte, classe) {
+    reponse.textContent = texte;
+    reponse.className = 'reponse' + (classe ? ' ' + classe : '');
+  }
+
+  f.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    if (bouton.disabled) return;
+
+    // Un robot remplit tous les champs, y compris celui qu'on cache. On fait
+    // alors semblant d'avoir envoye, pour ne rien lui apprendre.
+    if (document.getElementById('eLeurre').value) { dis('Merci, message envoyé.', 'ok'); f.reset(); return; }
+
+    var courriel = document.getElementById('eMail').value.trim();
+    var message = document.getElementById('eMsg').value.trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(courriel)) { dis('Il manque une adresse courriel valide.', 'non'); return; }
+    if (message.length < 4) { dis('Écris-nous un mot de plus, on veut comprendre.', 'non'); return; }
+    if (!window.ozeilSupabase) { dis('Envoi indisponible pour le moment. Écris-nous par courriel.', 'non'); return; }
+
+    bouton.disabled = true;
+    dis('Envoi…');
+
+    // Sans .select() : le role anonyme peut ecrire mais n'a aucun droit de
+    // lecture sur la table, et relire la ligne ferait echouer l'insertion.
+    var r = await window.ozeilSupabase.from('messages').insert({
+      prenom: document.getElementById('eNom').value.trim() || null,
+      courriel: courriel,
+      message: message
+    });
+
+    bouton.disabled = false;
+    if (r.error) {
+      dis('L\'envoi a échoué. Écris-nous à ozeil.proff@gmail.com.', 'non');
+      return;
+    }
+    f.reset();
+    dis('Merci, message envoyé. On répond nous-mêmes, ça peut prendre un jour ou deux.', 'ok');
+  });
 })();
 </script>
 
