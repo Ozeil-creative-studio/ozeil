@@ -204,11 +204,33 @@ body.sigle3d .fond-sigle{display:none;}
 /* =============== projets =============== */
 .projets{display:grid;grid-template-columns:1fr 1fr;gap:clamp(16px,2.4vw,26px);}
 @media(max-width:860px){.projets{grid-template-columns:1fr;}}
-.projet{padding:clamp(28px,4vw,52px);border-radius:var(--r);border:1px solid var(--ligne);background:var(--carte);
+.projet{position:relative;overflow:hidden;
+  padding:clamp(28px,4vw,52px);border-radius:var(--r);border:1px solid var(--ligne);background:var(--carte);
   min-height:260px;display:flex;flex-direction:column;justify-content:flex-end;transition:var(--tr);}
+/* Le logo du projet en fond, en filigrane clair. Les deux logos sont sombres
+   a la source (bleu nuit, et du noir pur pour le mot "Projet") : poses tels
+   quels sur une carte noire ils disparaissent, et les assombrir empirait tout.
+   On ne garde donc que leur forme, via un masque, remplie d'une teinte claire. */
+.projet::before{content:'';position:absolute;inset:0;z-index:0;
+  background:var(--craie);
+  -webkit-mask:var(--logo) center/var(--taille,104%) auto no-repeat;
+  mask:var(--logo) center/var(--taille,104%) auto no-repeat;
+  opacity:.14;
+  transition:transform .8s cubic-bezier(.2,.7,.25,1),opacity .5s ease;}
+.projet::after{content:'';position:absolute;inset:0;z-index:1;
+  background:linear-gradient(168deg,rgba(10,10,11,.1) 0%,rgba(10,10,11,.55) 58%,rgba(10,10,11,.8) 100%);}
+.projet > *{position:relative;z-index:2;}
 .projet:hover{border-color:rgba(255,255,255,.3);}
+a.projet:hover::before{transform:scale(1.05);opacity:.2;}
 .projet p{font-size:14.5px;line-height:1.7;color:var(--gris);margin-top:12px;max-width:42ch;}
 .projet .t3{margin-top:12px;}
+/* un projet pas encore ouvert : meme carte, mais rien a cliquer */
+.projet.bientot{cursor:default;}
+.projet.bientot::before{opacity:.1;}
+.projet.bientot .t3{color:var(--gris-s);}
+.etiquette{display:inline-block;align-self:flex-start;margin-bottom:14px;
+  font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+  padding:5px 11px;border:1px solid var(--ligne);border-radius:999px;color:var(--gris);}
 
 
 /* ---- apercu temporaire : a retirer quand les photos seront detourees ---- */
@@ -273,12 +295,13 @@ body.sigle3d .fond-sigle{display:none;}
       <p class="sur">Ce qu'on fait en dehors des vêtements</p>
     </div>
     <div class="projets">
-      <a class="projet monte" href="/the-switch">
-        <p class="sur">01 — en cours</p>
+      <div class="projet bientot monte" style="--logo:url('/images/the-switch-logo.png');--taille:132%">
+        <span class="etiquette">Bientôt</span>
+        <p class="sur">01</p>
         <h3 class="titre t3 chrome">The Switch</h3>
         <p>Un hoodie offert à un inconnu, qui se prend en photo puis le passe à quelqu'un d'autre. Le mur du voyage grandit à chaque main.</p>
-      </a>
-      <a class="projet monte" href="/projet-laura">
+      </div>
+      <a class="projet monte" href="/projet-laura" style="--logo:url('/images/projet-laura-logo.png');--taille:104%">
         <p class="sur">02 — en continu</p>
         <h3 class="titre t3 chrome">Projet Laura</h3>
         <p>Un design unique, offert à une personne choisie pour représenter la marque. Pas de commande, pas de contrepartie.</p>
