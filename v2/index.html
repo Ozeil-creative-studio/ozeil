@@ -244,8 +244,7 @@ body.sigle3d .fond-sigle{display:none;}
 a.projet:hover::before{transform:scale(1.05);opacity:.2;}
 .projet p{font-size:14.5px;line-height:1.7;color:var(--gris);margin-top:12px;max-width:42ch;}
 .projet .t3{margin-top:12px;}
-/* un projet pas encore ouvert : meme carte, mais rien a cliquer */
-.projet.bientot{cursor:default;}
+/* un projet pas encore ouvert : meme carte, en plus discret */
 .projet.bientot::before{opacity:.1;}
 .projet.bientot .t3{color:var(--gris-s);}
 .etiquette{display:inline-block;align-self:flex-start;margin-bottom:14px;
@@ -306,12 +305,12 @@ a.projet:hover::before{transform:scale(1.05);opacity:.2;}
       <h2 class="titre t2">Les projets</h2>
     </div>
     <div class="projets">
-      <div class="projet bientot monte" style="--logo:url('/images/the-switch-logo.png');--taille:132%">
+      <a class="projet bientot monte" href="/the-switch" style="--logo:url('/images/the-switch-logo.png');--taille:132%">
         <span class="etiquette">Bientôt</span>
         <p class="sur">01</p>
         <h3 class="titre t3 chrome">The Switch</h3>
         <p>Un hoodie offert à un inconnu, qui se prend en photo puis le passe à quelqu'un d'autre. Le mur du voyage grandit à chaque main.</p>
-      </div>
+      </a>
       <a class="projet monte" href="/projet-laura" style="--logo:url('/images/projet-laura-logo.png');--taille:104%">
         <p class="sur">02</p>
         <h3 class="titre t3 chrome">Projet Laura</h3>
