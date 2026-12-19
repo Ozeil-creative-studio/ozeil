@@ -278,7 +278,6 @@ a.projet:hover::before{transform:scale(1.05);opacity:.2;}
   <div class="wrap">
     <div class="entete monte">
       <h2 class="titre t2">Une sélection</h2>
-      <p class="sur" id="compte"></p>
     </div>
     <ul class="grille" id="grille"></ul>
     <div class="monte" style="margin-top:clamp(30px,4vw,48px);text-align:center">
@@ -292,7 +291,6 @@ a.projet:hover::before{transform:scale(1.05);opacity:.2;}
   <div class="wrap">
     <div class="entete monte">
       <h2 class="titre t2">Les projets</h2>
-      <p class="sur">Ce qu'on fait en dehors des vêtements</p>
     </div>
     <div class="projets">
       <div class="projet bientot monte" style="--logo:url('/images/the-switch-logo.png');--taille:132%">
@@ -315,7 +313,6 @@ a.projet:hover::before{transform:scale(1.05);opacity:.2;}
   <div class="wrap">
     <div class="entete monte">
       <h2 class="titre t2">La marque</h2>
-      <p class="sur">Montréal, Québec</p>
     </div>
     <div class="apropos">
       <p class="sur monte" style="padding-top:6px">Depuis le début</p>
@@ -342,7 +339,6 @@ a.projet:hover::before{transform:scale(1.05);opacity:.2;}
   <div class="wrap">
     <div class="entete monte">
       <h2 class="titre t2">Nous écrire</h2>
-      <p class="sur">On répond nous-mêmes</p>
     </div>
     <div class="contact monte">
       <div>
@@ -553,7 +549,6 @@ a.projet:hover::before{transform:scale(1.05);opacity:.2;}
   var eligibles = enVente.filter(function (p) { return !p.hors_selection; });
   var selection = oz.melange(eligibles, 3).slice(0, 8);
 
-  document.getElementById('compte').textContent = enVente.length + ' pièces au total';
   document.getElementById('nbPieces').textContent = enVente.length;
   document.getElementById('grille').innerHTML = selection.map(function (p) {
     return '<li><button class="carte" type="button" data-id="' + p.id + '">' +

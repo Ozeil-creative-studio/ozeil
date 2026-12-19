@@ -96,7 +96,6 @@
 <section class="sombre tete">
   <div class="wrap in">
     <h1 class="titre t2">Boutique</h1>
-    <p class="sur" id="compte">Chargement…</p>
   </div>
 </section>
 
@@ -178,9 +177,6 @@
   }
   var nomColl = {};
   collections.forEach(function (c) { nomColl[c.id] = c.title; });
-
-  document.getElementById('compte').textContent =
-    produits.length + ' pièces' + (collections.length ? ' · ' + collections.length + ' collections' : '');
 
   // ---------- collections ----------
   document.getElementById('colls').innerHTML = collections.map(function (c) {
