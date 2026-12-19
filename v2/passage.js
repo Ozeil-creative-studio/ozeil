@@ -16,7 +16,7 @@
 
   var DRAPEAU = 'ozeil-arrivee';
   var FERME = 480, OUVRE = 620;
-  var BOUCLE = 3.6;          // secondes pour deux échanges
+  var BOUCLE = 2.8;          // secondes pour deux échanges
   var UN_ECHANGE = BOUCLE * 0.44 * 1000;
   var FORME = 'M5339.415,2639.833C5339.415,2639.833 4868.66,3325.152 4681.608,3597.459C4633.474,3667.531 ' +
     '4567.194,3707.098 4497.948,3707.098C4219.282,3707.098 3499.403,3707.098 3499.403,3707.098C3499.403,3707.098 ' +
