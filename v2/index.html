@@ -72,9 +72,13 @@ body.sigle3d .fond-sigle{display:none;}
   /* La carte occupe toute la largeur en bas : le produit se place AU-DESSUS d'elle,
      sinon il disparait derriere. Pas de decalage a gauche non plus. */
   .visuel{inset:0 0 164px 0;}
-  .diapo.vetement .visuel{place-items:center;}
-  .diapo.vetement .visuel img{max-height:94%;margin-bottom:0;}
-  .visuel img{max-width:88%;}
+  /* pose sur le bas et glisse derriere la carte, comme sur grand ecran */
+  .diapo.vetement .visuel{place-items:end center;}
+  .diapo.vetement .visuel img{max-height:104%;margin-bottom:-4.5vh;}
+  .visuel img{max-width:94%;}
+  /* panneau plus court en portrait : sinon le produit, borne par sa largeur,
+     laisse un grand vide au-dessus de lui */
+  .panneau-scene{height:clamp(440px,68svh,620px);}
   .fond-sigle{left:50%;top:46%;width:104%;}
   .sigle-3d{left:50%;top:46%;width:124%;}
 }
