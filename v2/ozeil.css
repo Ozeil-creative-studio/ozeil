@@ -56,8 +56,13 @@ ul,ol{list-style:none;}
   -webkit-background-clip:text;background-clip:text;color:transparent;}
 
 /* ---------- boutons ---------- */
+/* Le fond est pose sur .btn lui-meme, pas seulement via .sombre / .clair :
+   un bouton place hors d'une section devenait invisible, texte clair sur fond
+   clair, et paraissait decale de ses 32 px de marge interne. */
 .btn{display:inline-block;border-radius:var(--r);font-size:12px;letter-spacing:.14em;text-transform:uppercase;
-  padding:15px 32px;font-weight:500;transition:var(--tr);border:1px solid transparent;}
+  padding:15px 32px;font-weight:500;transition:var(--tr);border:1px solid transparent;
+  background:var(--craie);color:var(--noir);}
+.btn:hover{background:#fff;}
 .sombre .btn{background:var(--craie);color:var(--noir);}
 .sombre .btn:hover{background:#fff;}
 .clair .btn{background:var(--encre);color:var(--papier);}
