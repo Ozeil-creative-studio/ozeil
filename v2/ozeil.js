@@ -229,8 +229,95 @@
     return { erreur: null, liste: r.data || [] };
   };
 
+  // ---------- 6. le chargement en petit ----------
+  // Le meme ballet que l'ecran de chargement (passage.js), a plat : les barres
+  // echangent leurs places, puis c'est le point qui tourne. Il prend la couleur
+  // du texte autour de lui.
+  var BARRE = 'M1923.64,3353.986L1159.079,3353.986C1159.079,3353.986 2244.513,2269.367 2660.273,1853.919C2762.246,1752.024 2901.536,1694.642 3046.908,1694.642L5371.182,1694.642L4883.571,2182.253L3252.836,2182.253C3146.02,2182.253 3043.726,2224.659 2969.14,2299.86C2674.512,2596.919 1923.64,3353.986 1923.64,3353.986Z';
+  var POINT = 'M5339.415,2639.833C5339.415,2639.833 4868.66,3325.152 4681.608,3597.459C4633.474,3667.531 4567.194,3707.098 4497.948,3707.098C4219.282,3707.098 3499.403,3707.098 3499.403,3707.098C3499.403,3707.098 3971.378,3020.003 4157.935,2748.416C4205.605,2679.019 4271.246,2639.833 4339.826,2639.833L5339.415,2639.833Z';
+
+  function calque(classe, matrice, trace) {
+    return '<svg class="' + classe + '" viewBox="0 0 5020.47 2820.02" aria-hidden="true">' +
+      '<g transform="translate(-400.96 -1542.75)"><path transform="matrix(' + matrice + ')" d="' +
+      trace + '"/></g></svg>';
+  }
+
+  // HTML du petit sigle, a glisser ou l'on veut. Sa largeur se regle en CSS.
+  oz.attente = function () {
+    return '<span class="oz-attente" role="status" aria-label="Chargement">' +
+      calque('oza-haut', '1.095207,0,0,1.113619,-868.475429,-344.440076', BARRE) +
+      calque('oza-bas', '-1.095207,0,0,-1.113619,6690.855475,6249.951887', BARRE) +
+      calque('oza-point', '1.313223,0,0,.932973,-2892.95917,-8.003053', POINT) +
+      '</span>';
+  };
+
+  function fabrique() {
+    var d = document.createElement('div');
+    d.innerHTML = oz.attente();
+    return d.firstChild;
+  }
+
+  // Un bouton qui travaille : son texte laisse la place au petit sigle, sans
+  // que le bouton change de taille. oz.occuper(bouton, false) le rend.
+  oz.occuper = function (bouton, oui) {
+    var deja = bouton.querySelector(':scope > .oz-attente');
+    if (!oui) {
+      if (deja) deja.remove();
+      bouton.classList.remove('occupe');
+      bouton.removeAttribute('aria-busy');
+      return;
+    }
+    if (deja) return;
+    var sigle = fabrique();
+    sigle.style.color = getComputedStyle(bouton).color;
+    bouton.classList.add('occupe');
+    bouton.setAttribute('aria-busy', 'true');
+    bouton.appendChild(sigle);
+  };
+
+  // Les photos produit : le petit sigle tient la place tant que l'image n'est
+  // pas arrivee. Rien a faire dans les pages, il suffit d'etre dans une de ces
+  // zones.
+  var ZONES = '.carte .ph, .vue-grande, .cadre, .diapo .visuel';
+
+  function libere(img) {
+    var zone = img.parentElement;
+    if (!zone || !zone.classList.contains('attend')) return;
+    zone.classList.remove('attend');
+    var sigle = zone.querySelector(':scope > .oz-attente');
+    if (sigle) sigle.remove();
+  }
+
+  function guette(img) {
+    var zone = img.parentElement;
+    if (!zone || !zone.matches(ZONES)) return;
+    if (!img.getAttribute('src') || img.complete) return libere(img);
+    if (zone.classList.contains('attend')) return;
+    if (getComputedStyle(zone).position === 'static') zone.style.position = 'relative';
+    zone.classList.add('attend');
+    zone.appendChild(fabrique());
+  }
+
+  function guetteTout(racine) {
+    if (racine.tagName === 'IMG') guette(racine);
+    else if (racine.querySelectorAll) racine.querySelectorAll('img').forEach(guette);
+  }
+
+  function poseAttentes() {
+    var fin = function (e) { if (e.target.tagName === 'IMG') libere(e.target); };
+    document.addEventListener('load', fin, true);
+    document.addEventListener('error', fin, true);
+    new MutationObserver(function (liste) {
+      liste.forEach(function (m) {
+        if (m.type === 'attributes') guetteTout(m.target);
+        else m.addedNodes.forEach(guetteTout);
+      });
+    }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['src'] });
+    guetteTout(document.body);
+  }
+
   // ---------- demarrage ----------
-  function demarre() { poseSprite(); poseNav(); posePied(); poseMontee(); }
+  function demarre() { poseSprite(); poseNav(); posePied(); poseMontee(); poseAttentes(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarre);
   else demarre();
   oz.poseMontee = poseMontee;

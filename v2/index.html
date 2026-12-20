@@ -261,7 +261,7 @@ a.projet:hover::before{transform:scale(1.05);opacity:.2;}
  <div class="panneau-scene">
   <div class="sigle-3d" id="sigle3d" aria-hidden="true"></div>
   <div class="scene" id="scene" style="position:absolute;inset:0">
-    <div class="etat-vide" id="chargement">Chargement du catalogue…</div>
+    <div class="etat-vide oz-patiente" id="chargement">Chargement du catalogue…</div>
   </div>
   <div class="progression"><span id="ligne"></span></div>
   <div class="fleches" id="fleches" hidden>
@@ -433,6 +433,7 @@ a.projet:hover::before{transform:scale(1.05);opacity:.2;}
 
   var scene = document.getElementById('scene');
   var chargement = document.getElementById('chargement');
+  chargement.insertAdjacentHTML('afterbegin', oz.attente());
 
   var res = await oz.produits();
   if (res.erreur || !res.liste.length) {
@@ -709,6 +710,7 @@ a.projet:hover::before{transform:scale(1.05);opacity:.2;}
     if (!window.ozeilSupabase) { dis('Envoi indisponible pour le moment. Écris-nous par courriel.', 'non'); return; }
 
     bouton.disabled = true;
+    window.ozeil.occuper(bouton, true);
     dis('Envoi…');
 
     // Sans .select() : le role anonyme peut ecrire mais n'a aucun droit de
@@ -720,6 +722,7 @@ a.projet:hover::before{transform:scale(1.05);opacity:.2;}
     });
 
     bouton.disabled = false;
+    window.ozeil.occuper(bouton, false);
     if (r.error) {
       dis('L\'envoi a échoué. Écris-nous à ozeil.proff@gmail.com.', 'non');
       return;

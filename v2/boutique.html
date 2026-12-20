@@ -167,6 +167,7 @@
   var rien = document.getElementById('rien');
 
   // ---------- donnees ----------
+  grille.innerHTML = '<li class="oz-patiente" style="grid-column:1/-1;padding:60px 0">' + oz.attente() + '</li>';
   var res = await oz.produits();
   if (res.erreur) { grille.innerHTML = ''; rien.hidden = false; rien.textContent = "Le catalogue n'a pas pu être chargé."; return; }
   var produits = res.liste.filter(oz.enVente);

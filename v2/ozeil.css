@@ -225,3 +225,50 @@ body.menu-ouvert{overflow:hidden;}
     transition-duration:.001ms!important;scroll-behavior:auto!important;}
   .monte{opacity:1;transform:none;}
 }
+
+/* ===========================================================
+   Le chargement en petit (oz.attente / oz.occuper dans ozeil.js).
+   =========================================================== */
+.oz-attente{display:inline-block;position:relative;width:2.6em;aspect-ratio:5020.47/2820.02;
+  vertical-align:middle;line-height:0;}
+.oz-attente svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:currentColor;
+  stroke:none;}
+.oza-haut{animation:ozaTour 2.8s infinite,ozaEcartHaut 2.8s infinite;}
+.oza-bas{animation:ozaTour 2.8s infinite,ozaEcartBas 2.8s infinite;}
+.oza-point{animation:ozaPoint 2.8s infinite;}
+/* rotate tourne le repere, transform ecarte dedans : la barre part toujours
+   vers l'exterieur, ou qu'elle en soit dans son demi-tour. */
+@keyframes ozaTour{
+  0%,8%{rotate:0deg;animation-timing-function:cubic-bezier(.5,0,.5,1)}
+  42%,100%{rotate:180deg}}
+@keyframes ozaEcartHaut{
+  0%,6%{transform:translate(0,0);animation-timing-function:ease-in-out}
+  19%,31%{transform:translate(-12%,-42%);animation-timing-function:ease-in-out}
+  44%,100%{transform:translate(0,0)}}
+@keyframes ozaEcartBas{
+  0%,6%{transform:translate(0,0);animation-timing-function:ease-in-out}
+  19%,31%{transform:translate(12%,42%);animation-timing-function:ease-in-out}
+  44%,100%{transform:translate(0,0)}}
+@keyframes ozaPoint{
+  0%,56%{rotate:0deg;animation-timing-function:cubic-bezier(.45,0,.55,1)}
+  94%,100%{rotate:180deg}}
+@media(prefers-reduced-motion:reduce){
+  .oz-attente svg{animation:ozaSouffle 1.6s ease-in-out infinite alternate;}
+  @keyframes ozaSouffle{to{opacity:.35}}
+}
+
+/* un bouton qui travaille */
+.btn.occupe{position:relative;color:transparent!important;pointer-events:none;}
+.btn.occupe.occupe[disabled]{opacity:1;}
+.btn.occupe>.oz-attente{position:absolute;left:50%;top:50%;translate:-50% -50%;}
+
+/* une photo qui arrive : le sigle n'apparait qu'apres un court instant, pour ne
+   pas clignoter quand l'image est deja la */
+.attend>img{opacity:0;}
+.attend>.oz-attente{position:absolute;left:50%;top:50%;translate:-50% -50%;width:54px;
+  pointer-events:none;animation:ozaVient .2s .15s both;}
+@keyframes ozaVient{from{opacity:0}to{opacity:1}}
+
+/* un texte d'attente, avec le sigle au-dessus */
+.oz-patiente{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;}
+.oz-patiente .oz-attente{width:56px;}
