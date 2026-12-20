@@ -112,7 +112,7 @@
             '<li><a href="/v2/">Accueil</a></li>' +
             '<li><a href="/v2/boutique">Boutique</a></li>' +
             '<li><a href="/v2/the-switch">The Switch</a></li>' +
-            '<li><a href="/projet-laura">Projet Laura</a></li>' +
+            '<li><a href="/v2/projet-laura">Projet Laura</a></li>' +
             '<li><a href="/v2/#la-marque">À propos</a></li>' +
           '</ul></div>' +
           '<div><h4>Suivre</h4><ul>' +
