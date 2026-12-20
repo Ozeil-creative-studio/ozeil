@@ -313,9 +313,18 @@
           iconAnchor: [15, 15]
         });
         var date = new Date(e.created_at).toLocaleDateString(T.locale, { year: 'numeric', month: 'long', day: 'numeric' });
+        // the name comes from a visitor: build nodes, never HTML
+        var bulle = el('div');
+        var photo = el('img', 'journey-pin-photo');
+        photo.src = e.photo_url;
+        photo.alt = '';
+        bulle.appendChild(photo);
+        bulle.appendChild(el('strong', null, e.name));
+        bulle.appendChild(el('br'));
+        bulle.appendChild(document.createTextNode(date));
         L.marker([e.lat, e.lng], { icon: icon })
           .addTo(map)
-          .bindPopup('<img src="' + e.photo_url + '" alt="" class="journey-pin-photo"><strong>' + e.name + '</strong><br>' + date);
+          .bindPopup(bulle);
       });
       if (points.length > 1) {
         L.polyline(points, { color: '#00d0ff', weight: 2, opacity: .7, dashArray: '6 8' }).addTo(map);
