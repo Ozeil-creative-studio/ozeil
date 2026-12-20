@@ -175,7 +175,7 @@
   var collections = [];
   if (sb) {
     var rc = await sb.from('collections').select('*').order('created_at', { ascending: true });
-    collections = rc.error ? [] : (rc.data || []);
+    collections = rc.error ? [] : (rc.data || []).map(oz.local);
   }
   var nomColl = {};
   collections.forEach(function (c) { nomColl[c.id] = c.title; });

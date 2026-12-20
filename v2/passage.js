@@ -160,7 +160,7 @@
     var el = document.createElement('div');
     el.className = 'ozl';
     el.setAttribute('role', 'status');
-    el.setAttribute('aria-label', 'Chargement');
+    el.setAttribute('aria-label', /^en/.test(document.documentElement.lang) ? 'Loading' : 'Chargement');
     var rang = 0;
     try {
       rang = Number(localStorage.getItem('ozeil-chargement')) || 0;

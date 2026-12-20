@@ -36,6 +36,7 @@
   if (mode === 'non') return;
 
   var anglais = document.documentElement.lang.indexOf('en') === 0;
+  if (anglais) NOUVEAU = '/v2/en/';
 
   function dejaVu() {
     try { return localStorage.getItem(VU) === '1'; } catch (e) { return false; }

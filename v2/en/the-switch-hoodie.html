@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Page produite par outils/anglais.cjs a partir de v2/the-switch-hoodie.html : ne pas editer a la main. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#05001D">
+<meta name="robots" content="noindex">
+<title>I have the hoodie · The Switch — Ozeil</title>
+<meta name="description" content="Got The Switch hoodie? Take your photo, send it for the journey wall, then pass the hoodie on.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/v2/ozeil.css">
+<link rel="stylesheet" href="/v2/switch.css">
+<link rel="icon" type="image/svg+xml" href="/v2/ozeil-favicon.svg">
+<script src="/v2/passage.js"></script>
+</head>
+<body class="switch switch-ready sombre">
+<div data-oz-nav></div>
+
+<section class="switch-hero switch-hero-sm">
+  <div class="switch-beams"></div>
+  <div class="switch-sparks" id="switchSparks"></div>
+  <a class="switch-logo-wrap" href="/v2/en/the-switch" aria-label="The Switch">
+    <img class="switch-logo" src="/images/the-switch-logo.png" alt="The Switch" width="2048" height="1187">
+    <img class="switch-logo-ghost g1" src="/images/the-switch-logo.png" alt="" aria-hidden="true">
+    <img class="switch-logo-ghost g2" src="/images/the-switch-logo.png" alt="" aria-hidden="true">
+  </a>
+  <h1>I have the hoodie</h1>
+  <p>Nice, the hoodie is in your hands! Here’s what to do.</p>
+</section>
+
+<section class="ts-sec" id="instructions">
+  <div class="wrap">
+    <div class="etapes quatre">
+      <div class="etape" data-reveal><span class="num">1</span><h3>Take your photo</h3><p>You with the hoodie, or just the hoodie: your call.</p></div>
+      <div class="etape" data-reveal><span class="num">2</span><h3>Send it here</h3><p>Fill in the form below. Your photo will appear on the journey wall after review.</p></div>
+      <div class="etape" data-reveal><span class="num">3</span><h3>Share it</h3><p>Post a little Instagram story mentioning us: <a href="https://www.instagram.com/ozeil_officiel/" target="_blank" rel="noopener">@ozeil_officiel</a></p></div>
+      <div class="etape" data-reveal><span class="num">4</span><h3>Pass the hoodie on</h3><p>Preferably wash it 😉 and give it to a new random person.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="ts-sec alt" id="participer">
+  <div class="wrap envoi">
+    <div data-reveal>
+      <h2 class="ts-titre">Send your photo</h2>
+      <p class="ts-intro">You don’t have to appear in the photo. It will be reviewed before being published on the wall.</p>
+      <p class="ts-intro">The photo name is how we find it: keep it if you ever want to ask us to remove the photo. The address is used to place the hoodie on the journey map.</p>
+    </div>
+    <form class="journey-form" id="journeyForm" novalidate>
+      <div class="field">
+        <label for="journeyPhoto">Photo</label>
+        <input id="journeyPhoto" type="file" accept="image/*">
+        <img class="journey-preview" id="journeyPreview" alt="">
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label for="journeyName">Photo name</label>
+          <input id="journeyName" type="text" maxlength="60" placeholder="e.g. The hoodie at the park">
+        </div>
+        <div class="field">
+          <label for="journeyAddress">Address or place</label>
+          <input id="journeyAddress" type="text" maxlength="160" autocomplete="street-address" placeholder="e.g. 12 Main St, Laval">
+        </div>
+      </div>
+      <div class="field">
+        <label for="journeyContact">Contact</label>
+        <input id="journeyContact" type="text" maxlength="120" placeholder="email or @handle on Instagram / TikTok">
+        <p class="journey-note">Never published. Only used if we need to reach you.</p>
+      </div>
+      <div class="field">
+        <label for="journeyMessage">A short note (optional)</label>
+        <textarea id="journeyMessage" rows="3" maxlength="500"></textarea>
+      </div>
+      <div class="field journey-hp" aria-hidden="true">
+        <label for="journeyWebsite">Website</label>
+        <input id="journeyWebsite" type="text" tabindex="-1" autocomplete="off">
+      </div>
+      <div class="field journey-consent">
+        <input id="journeyConsent" type="checkbox">
+        <label for="journeyConsent">I agree to have my photo and the name I give it published on ozeil.net. Nobody under 14 should appear in the photo without a parent’s consent.</label>
+      </div>
+      <button class="btn ts-btn" type="submit" id="journeySubmit">Send my photo</button>
+      <p class="journey-msg" id="journeyMsg" role="status"></p>
+    </form>
+  </div>
+</section>
+
+<section class="ts-fin">
+  <div class="wrap">
+    <div class="actions" data-reveal>
+      <a class="btn ts-btn" href="/v2/en/the-switch-voyage">The Journey</a>
+      <a class="btn ts-btn vide" href="/v2/en/the-switch">Back to The Switch</a>
+    </div>
+  </div>
+</section>
+
+<footer data-oz-pied></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="/supabase-client.js"></script>
+<script src="/v2/ozeil.js"></script>
+<script src="/v2/switch.js"></script>
+<script>
+  (function () {
+    var T = {"locale":"en-CA","ok":"Thank you! Your photo was sent. It will appear on the wall after review.","errPhoto":"Please add a photo (JPG, PNG or WebP).","errName":"Please give your photo a name.","errConsent":"Please tick the box to agree to publication.","errGeneric":"Oops, sending failed. Please try again in a moment.","sending":"Sending…","holder":"Holder","from":"in"};
+    var sb = window.ozeilSupabase;
+
+    function el(tag, cls, text) {
+      var e = document.createElement(tag);
+      if (cls) e.className = cls;
+      if (text !== undefined) e.textContent = text;
+      return e;
+    }
+
+    async function shrinkImage(file) {
+      try {
+        var bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
+        var scale = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+        var c = document.createElement('canvas');
+        c.width = Math.round(bmp.width * scale);
+        c.height = Math.round(bmp.height * scale);
+        c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+        var blob = await new Promise(function (r) { c.toBlob(r, 'image/jpeg', 0.85); });
+        if (blob) return blob;
+      } catch (e) {}
+      if (file.size <= 5 * 1024 * 1024 && /^image\/(jpeg|png|webp)$/.test(file.type)) return file;
+      throw new Error('unsupported image');
+    }
+
+    var form = document.getElementById('journeyForm');
+    var fileInput = document.getElementById('journeyPhoto');
+    var preview = document.getElementById('journeyPreview');
+    var msg = document.getElementById('journeyMsg');
+    var btn = document.getElementById('journeySubmit');
+
+    function show(text, kind) {
+      msg.textContent = text;
+      msg.className = 'journey-msg' + (kind ? ' ' + kind : '');
+    }
+
+    fileInput.addEventListener('change', function () {
+      var f = fileInput.files[0];
+      if (f && /^image\//.test(f.type)) {
+        preview.src = URL.createObjectURL(f);
+        preview.style.display = 'block';
+      } else {
+        preview.style.display = 'none';
+      }
+    });
+
+    form.addEventListener('submit', async function (ev) {
+      ev.preventDefault();
+      if (document.getElementById('journeyWebsite').value) return;
+      var file = fileInput.files[0];
+      var name = document.getElementById('journeyName').value.trim();
+      var address = document.getElementById('journeyAddress').value.trim();
+      var contact = document.getElementById('journeyContact').value.trim();
+      var message = document.getElementById('journeyMessage').value.trim();
+
+      if (!file || !/^image\//.test(file.type)) return show(T.errPhoto, 'error');
+      if (!name) return show(T.errName, 'error');
+      if (!document.getElementById('journeyConsent').checked) return show(T.errConsent, 'error');
+      if (!sb) return show(T.errGeneric, 'error');
+
+      btn.disabled = true;
+      window.ozeil.occuper(btn, true);
+      show(T.sending);
+      try {
+        var blob = await shrinkImage(file);
+        var ext = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }[blob.type] || 'jpg';
+        var path = crypto.randomUUID() + '.' + ext;
+        var up = await sb.storage.from('journey-photos').upload(path, blob, { contentType: blob.type, upsert: false });
+        if (up.error) throw up.error;
+        var url = sb.storage.from('journey-photos').getPublicUrl(path).data.publicUrl;
+        var ins = await sb.from('journey_entries').insert({ photo_url: url, name: name, address: address || null, contact: contact || null, message: message || null });
+        if (ins.error) throw ins.error;
+        form.reset();
+        preview.style.display = 'none';
+        show(T.ok, 'ok');
+      } catch (e) {
+        show(T.errGeneric, 'error');
+      } finally {
+        btn.disabled = false;
+        window.ozeil.occuper(btn, false);
+      }
+    });
+
+  })();
+</script>
+</body>
+</html>

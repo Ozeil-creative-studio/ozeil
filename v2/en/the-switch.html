@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en" data-intro>
+<head>
+<!-- Page produite par outils/anglais.cjs a partir de v2/the-switch.html : ne pas editer a la main. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#05001D">
+<meta name="robots" content="noindex">
+<title>The Switch — Ozeil</title>
+<meta name="description" content="An Ozeil hoodie given to a stranger, who takes a photo with it and then passes it on. Follow its journey and add your photo to the wall.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/v2/ozeil.css">
+<link rel="stylesheet" href="/v2/switch.css">
+<link rel="icon" type="image/svg+xml" href="/v2/ozeil-favicon.svg">
+<script src="/v2/passage.js"></script>
+</head>
+<body class="switch switch-intro-on sombre">
+<div data-oz-nav></div>
+
+<div id="switchIntro" aria-hidden="true">
+  <div id="switchIntroAnim"></div>
+  <button class="switch-intro-skip" type="button" id="switchIntroSkip">Skip</button>
+</div>
+<div class="switch-flash" aria-hidden="true"></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="icon-instagram" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></symbol>
+  <symbol id="icon-tiktok" viewBox="0 0 24 24"><path d="M14 4v10.5a3.5 3.5 0 1 1-3-3.46M14 4c.5 2.2 2 3.7 4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</defs></svg>
+
+<section class="switch-hero">
+  <div class="switch-beams"></div>
+  <div class="switch-sparks" id="switchSparks"></div>
+  <h1>The Switch</h1>
+  <div class="switch-logo-wrap">
+    <img class="switch-logo" src="/images/the-switch-logo.png" alt="The Switch" width="2048" height="1187">
+    <img class="switch-logo-ghost g1" src="/images/the-switch-logo.png" alt="" aria-hidden="true">
+    <img class="switch-logo-ghost g2" src="/images/the-switch-logo.png" alt="" aria-hidden="true">
+  </div>
+  <p class="signature">An Ozeil project</p>
+  <a class="switch-scroll" href="#concept" aria-label="Scroll to content"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></a>
+</section>
+
+<section class="switch-band" id="concept" aria-label="Ozeil social media">
+  <div class="wrap">
+    <span class="switch-band-label">Follow the adventure</span>
+    <div class="switch-reseaux">
+      <a class="switch-social-link" href="https://www.instagram.com/ozeil_officiel/" target="_blank" rel="noopener"><svg><use href="#icon-instagram"/></svg> Instagram · @ozeil_officiel</a>
+      <a class="switch-social-link" href="https://www.tiktok.com/@ozeil_officiel" target="_blank" rel="noopener"><svg><use href="#icon-tiktok"/></svg> TikTok · @ozeil_officiel</a>
+    </div>
+  </div>
+</section>
+
+<section class="ts-sec" id="etapes">
+  <div class="wrap">
+    <h2 class="ts-titre" data-reveal>The goal is simple.</h2>
+    <div class="etapes">
+      <div class="etape" data-reveal><span class="num">1</span><h3>You receive the hoodie.</h3><p>Someone at random, or someone close to you, gave you The Switch hoodie.</p></div>
+      <div class="etape" data-reveal><span class="num">2</span><h3>You take a photo.</h3><p>You can take a photo of yourself with the hoodie, or just of the hoodie, then send it to us <a href="/v2/en/the-switch-hoodie#participer">by clicking here</a>, and even post a little Instagram story mentioning us: <a href="https://www.instagram.com/ozeil_officiel/" target="_blank" rel="noopener">@ozeil_officiel</a></p></div>
+      <div class="etape" data-reveal><span class="num">3</span><h3>You pass the hoodie on.</h3><p>Once you’re done with the hoodie, you can preferably wash it 😉 and give it to a new random person.</p></div>
+    </div>
+    <div class="actions" data-reveal>
+      <a class="btn ts-btn" href="/v2/en/the-switch-voyage">The Journey</a>
+      <a class="btn ts-btn vide" href="/v2/en/the-switch-hoodie">I have the hoodie</a>
+    </div>
+  </div>
+</section>
+
+<footer data-oz-pied></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/lottie-web@5.12.2/build/player/lottie.min.js"></script>
+<script src="/v2/ozeil.js"></script>
+<script src="/v2/switch.js"></script>
+</body>
+</html>

@@ -6,6 +6,21 @@
 (function () {
   'use strict';
 
+  // la langue vient de <html lang> : /v2/ en francais, /v2/en/ en anglais
+  var EN = /^en/i.test(document.documentElement.lang);
+  var RACINE = EN ? '/v2/en/' : '/v2/';
+  function dit(fr, en) { return EN ? en : fr; }
+  // la meme page dans l'autre langue
+  function autreLangue() {
+    var p = location.pathname;
+    p = EN ? p.replace(/^\/v2\/en(\/|$)/, '/v2/') : p.replace(/^\/v2(\/|$)/, '/v2/en/');
+    return p + location.search + location.hash;
+  }
+  function lienLangue() {
+    return '<a href="' + autreLangue() + '" hreflang="' + dit('en', 'fr') + '" lang="' + dit('en', 'fr') + '">' +
+      dit('English', 'Français') + '</a>';
+  }
+
   // ---------- 1. le sigle, injecte une seule fois ----------
   var SPRITE =
     '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>' +
@@ -25,10 +40,23 @@
     document.body.insertBefore(d, document.body.firstChild);
   }
 
+  // le choix de la langue dans le menu : les deux visibles, l'actuelle remplie
+  function selecteurLangue() {
+    function choix(code, nom, actif) {
+      return actif
+        ? '<span class="actif" lang="' + code + '" aria-current="true"><b>' + nom + '</b></span>'
+        : '<a href="' + autreLangue() + '" lang="' + code + '" hreflang="' + code + '"><b>' + nom + '</b></a>';
+    }
+    return '<div class="menu-langue" role="group" aria-label="' + dit('Langue', 'Language') + '">' +
+      '<p>' + dit('Langue', 'Language') + '</p>' +
+      '<div>' + choix('fr', 'Français', !EN) + choix('en', 'English', EN) + '</div>' +
+    '</div>';
+  }
+
   // ---------- 2. l'onglet lateral et son menu ----------
   var LIENS = [
-    { t: 'Accueil', h: '/v2/' },
-    { t: 'Boutique', h: '/v2/boutique' }
+    { t: dit('Accueil', 'Home'), h: RACINE },
+    { t: dit('Boutique', 'Shop'), h: RACINE + 'boutique' }
   ];
 
   function poseNav() {
@@ -37,7 +65,7 @@
 
     hote.className = 'rail';
     hote.innerHTML =
-      '<button class="onglet" type="button" aria-expanded="false" aria-controls="oz-menu" aria-label="Ouvrir le menu">' +
+      '<button class="onglet" type="button" aria-expanded="false" aria-controls="oz-menu" aria-label="' + dit('Ouvrir le menu', 'Open menu') + '">' +
         '<span class="onglet-fond"></span>' +
         '<svg class="onglet-sigle"><use href="#oz-sigle"/></svg>' +
         '<span class="onglet-croix"><i></i><i></i></span>' +
@@ -59,6 +87,7 @@
           }).join('') +
         '</nav>' +
         '<div class="menu-bas">' +
+          selecteurLangue() +
           '<a href="https://www.instagram.com/ozeil_officiel/" target="_blank" rel="noopener">Instagram</a>' +
           '<a href="https://www.tiktok.com/@ozeil_officiel" target="_blank" rel="noopener">TikTok</a>' +
           '<a href="mailto:ozeil.proff@gmail.com">ozeil.proff@gmail.com</a>' +
@@ -72,7 +101,7 @@
     function bascule(v) {
       ouvert = v;
       bouton.setAttribute('aria-expanded', String(v));
-      bouton.setAttribute('aria-label', v ? 'Fermer le menu' : 'Ouvrir le menu');
+      bouton.setAttribute('aria-label', v ? dit('Fermer le menu', 'Close menu') : dit('Ouvrir le menu', 'Open menu'));
       document.body.classList.toggle('menu-ouvert', v);
       menu.classList.toggle('ouvert', v);
       if (v) {
@@ -102,27 +131,30 @@
     var p = document.querySelector('[data-oz-pied]');
     if (!p) return;
     p.className = 'pied';
+    var x = ' target="_blank" rel="noopener"';
     p.innerHTML =
       '<div class="wrap">' +
         '<svg class="lock"><use href="#oz-lock"/></svg>' +
         '<div class="cols">' +
-          '<div><p class="corps">Imprimé à la demande.<br>Chaque design est dessiné en interne, ' +
-            'puis produit seulement lorsqu\'il est commandé.</p></div>' +
-          '<div><h4>Naviguer</h4><ul>' +
-            '<li><a href="/v2/">Accueil</a></li>' +
-            '<li><a href="/v2/boutique">Boutique</a></li>' +
-            '<li><a href="/v2/the-switch">The Switch</a></li>' +
-            '<li><a href="/v2/projet-laura">Projet Laura</a></li>' +
-            '<li><a href="/v2/#la-marque">À propos</a></li>' +
+          '<div><p class="corps">' + dit(
+            'Imprimé à la demande.<br>Chaque design est dessiné en interne, puis produit seulement lorsqu\'il est commandé.',
+            'Printed on demand.<br>Every design is drawn in-house, then made only when someone orders it.') + '</p></div>' +
+          '<div><h4>' + dit('Naviguer', 'Explore') + '</h4><ul>' +
+            '<li><a href="' + RACINE + '">' + dit('Accueil', 'Home') + '</a></li>' +
+            '<li><a href="' + RACINE + 'boutique">' + dit('Boutique', 'Shop') + '</a></li>' +
+            '<li><a href="' + RACINE + 'the-switch">The Switch</a></li>' +
+            '<li><a href="' + RACINE + 'projet-laura">Projet Laura</a></li>' +
+            '<li><a href="' + RACINE + '#la-marque">' + dit('À propos', 'About') + '</a></li>' +
           '</ul></div>' +
-          '<div><h4>Suivre</h4><ul>' +
-            '<li><a href="https://www.instagram.com/ozeil_officiel/" target="_blank" rel="noopener">Instagram</a></li>' +
-            '<li><a href="https://www.tiktok.com/@ozeil_officiel" target="_blank" rel="noopener">TikTok</a></li>' +
+          '<div><h4>' + dit('Suivre', 'Follow') + '</h4><ul>' +
+            '<li><a href="https://www.instagram.com/ozeil_officiel/"' + x + '>Instagram</a></li>' +
+            '<li><a href="https://www.tiktok.com/@ozeil_officiel"' + x + '>TikTok</a></li>' +
             '<li><a href="mailto:ozeil.proff@gmail.com">ozeil.proff@gmail.com</a></li>' +
           '</ul></div>' +
         '</div>' +
         '<div class="bas"><span>© ' + new Date().getFullYear() + ' Ozeil — Québec, Canada</span>' +
-          '<span><a href="/politique-de-confidentialite">Confidentialité</a></span></div>' +
+          '<span>' + lienLangue() + ' · <a href="' + dit('/politique-de-confidentialite', '/en/privacy-policy') + '">' +
+          dit('Confidentialité', 'Privacy') + '</a></span></div>' +
       '</div>';
   }
 
@@ -145,7 +177,21 @@
   // ---------- 5. aides ----------
   var oz = window.ozeil = window.ozeil || {};
 
-  oz.prix = function (n) { return Number(n).toFixed(2).replace('.', ',') + ' $'; };
+  oz.prix = function (n) {
+    return EN ? '$' + Number(n).toFixed(2) : Number(n).toFixed(2).replace('.', ',') + ' $';
+  };
+
+  // Les textes de la base : en anglais, la version _en quand elle est remplie.
+  oz.local = function (objet) {
+    if (!EN || !objet) return objet;
+    var o = Object.assign({}, objet);
+    if (o.title_en) o.title = o.title_en;
+    if (o.description_en) o.description = o.description_en;
+    if (o.variants) o.variants = o.variants.map(function (v) {
+      return v.label_en ? Object.assign({}, v, { label: v.label_en }) : v;
+    });
+    return o;
+  };
 
   // ---------- rotation mensuelle ----------
   // Le site se renouvelle tout seul : une graine tiree du mois courant fait
@@ -191,7 +237,7 @@
     var n = lignes || 6;
     texte.style.maxHeight = '';
     texte.classList.remove('replie');
-    bouton.textContent = 'Lire plus';
+    bouton.textContent = dit('Lire plus', 'Read more');
     bouton.hidden = true;
 
     requestAnimationFrame(function () {
@@ -209,13 +255,13 @@
       if (!texte.dataset.borne) return;        // rien a replier : on ne touche a rien
       var replie = texte.classList.toggle('replie');
       texte.style.maxHeight = replie ? texte.dataset.borne : '';
-      bouton.textContent = replie ? 'Lire plus' : 'Lire moins';
+      bouton.textContent = replie ? dit('Lire plus', 'Read more') : dit('Lire moins', 'Read less');
     };
   };
 
   oz.CATEGORIES = {
-    hoodie: 'Hoodie', tshirt: 'T-shirt', manche_longue: 'Manche longue',
-    camisole: 'Camisole', maillot: 'Maillot', accessoire: 'Accessoire'
+    hoodie: 'Hoodie', tshirt: 'T-shirt', manche_longue: dit('Manche longue', 'Long sleeve'),
+    camisole: dit('Camisole', 'Tank top'), maillot: dit('Maillot', 'Jersey'), accessoire: dit('Accessoire', 'Accessory')
   };
 
   // Les produits a 0 $ ne sont pas en vente (ex. le hoodie de The Switch).
@@ -226,7 +272,7 @@
     if (!sb) return { erreur: 'Supabase non configuré', liste: [] };
     var r = await sb.from('products').select('*').order('created_at', { ascending: false });
     if (r.error) return { erreur: r.error.message, liste: [] };
-    return { erreur: null, liste: r.data || [] };
+    return { erreur: null, liste: (r.data || []).map(oz.local) };
   };
 
   // ---------- 6. le chargement en petit ----------
@@ -244,7 +290,7 @@
 
   // HTML du petit sigle, a glisser ou l'on veut. Sa largeur se regle en CSS.
   oz.attente = function () {
-    return '<span class="oz-attente" role="status" aria-label="Chargement">' +
+    return '<span class="oz-attente" role="status" aria-label="' + dit('Chargement', 'Loading') + '">' +
       calque('oza-haut', '1.095207,0,0,1.113619,-868.475429,-344.440076', BARRE) +
       calque('oza-bas', '-1.095207,0,0,-1.113619,6690.855475,6249.951887', BARRE) +
       calque('oza-point', '1.313223,0,0,.932973,-2892.95917,-8.003053', POINT) +

@@ -171,6 +171,21 @@ body.menu-ouvert .onglet-croix i:last-child{transform:rotate(-45deg);}
 .menu-bas a{color:var(--craie);transition:opacity .2s;}
 .menu-bas a:hover{opacity:.6;}
 
+/* le choix de la langue : deux cases penchees a 12 degres, comme le sigle */
+.menu-langue{margin-bottom:22px;}
+.menu-langue p{font-size:11px;letter-spacing:.2em;text-transform:uppercase;margin-bottom:10px;}
+.menu-langue div{display:flex;gap:6px;padding-left:4px;}
+.menu-langue a,.menu-langue span{display:block;min-width:108px;text-align:center;padding:10px 14px;
+  border:1px solid rgba(255,255,255,.28);border-radius:var(--r-s);transform:skewX(-12deg);
+  transition:background .2s,border-color .2s;}
+.menu-langue b{display:block;transform:skewX(12deg);font-weight:500;font-size:12px;
+  letter-spacing:.12em;text-transform:uppercase;}
+.menu-langue span.actif{background:var(--craie);border-color:var(--craie);color:var(--noir);}
+.menu-bas .menu-langue a:hover{opacity:1;border-color:var(--craie);background:rgba(255,255,255,.08);}
+/* le menu se retrecit vers le bas : sur telephone les cases doivent tenir avant la diagonale */
+@media(max-width:480px){.menu-langue a,.menu-langue span{min-width:92px;padding:10px 8px;}
+  .menu-langue b{letter-spacing:.06em;}}
+
 body.menu-ouvert{overflow:hidden;}
 
 @media(prefers-reduced-motion:reduce){

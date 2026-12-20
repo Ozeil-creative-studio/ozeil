@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Page produite par outils/anglais.cjs a partir de v2/boutique.html : ne pas editer a la main. -->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0A0A0B">
+<meta name="robots" content="noindex, nofollow">
+<title>Shop — Ozeil</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/v2/ozeil.css">
+<script src="/v2/passage.js"></script>
+<link rel="icon" type="image/svg+xml" href="/v2/ozeil-favicon.svg">
+<style>
+/* ---------- en-tete ---------- */
+.tete{padding:clamp(96px,9vw,120px) 0 clamp(34px,4vw,52px);}   /* degage l onglet lateral */
+.tete .in{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;}
+
+/* ---------- collections ---------- */
+.colls{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(14px,2vw,24px);}
+@media(max-width:820px){.colls{grid-template-columns:1fr 1fr;}.colls li:last-child{grid-column:span 2;}}
+.coll{position:relative;display:block;border-radius:var(--r);overflow:hidden;
+  border:1px solid var(--ligne);aspect-ratio:16/10;background:var(--carte);}
+.coll img{width:100%;height:100%;object-fit:cover;transition:transform .7s cubic-bezier(.2,.7,.3,1);}
+.coll:hover img{transform:scale(1.05);}
+.coll .nom{position:absolute;inset:auto 0 0 0;padding:20px;
+  background:linear-gradient(to top,rgba(10,10,11,.88),transparent);color:#EDEDEA;}
+
+/* ---------- barre de filtres ---------- */
+.filtres{position:sticky;top:0;z-index:40;background:var(--papier);
+  border-bottom:1px solid var(--ligne-c);padding:14px 0;margin-bottom:38px;}
+.filtres .in{display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:space-between;}
+.pills{display:flex;gap:7px;flex-wrap:wrap;}
+.pill{font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;padding:8px 15px;
+  border-radius:999px;border:1px solid var(--ligne-c);transition:var(--tr);white-space:nowrap;}
+.pill:hover{border-color:var(--encre);}
+.pill[aria-pressed="true"]{background:var(--encre);color:var(--papier);border-color:var(--encre);}
+.pill.vide{opacity:.45;}
+.tri{display:flex;align-items:center;gap:9px;font-size:12px;color:var(--gris-c);}
+.tri .choix{display:flex;gap:4px;}
+.tri button{font-size:11.5px;padding:7px 12px;border-radius:999px;
+  border:1px solid transparent;transition:var(--tr);white-space:nowrap;}
+.tri button:hover{border-color:var(--ligne-c);}
+.tri button[aria-pressed="true"]{background:var(--encre);color:var(--papier);}
+
+.repere{display:inline-flex;align-items:center;gap:9px;font-size:11.5px;
+  letter-spacing:.09em;text-transform:uppercase;padding:8px 9px 8px 15px;border-radius:999px;
+  background:var(--encre);color:var(--papier);}
+.repere button{width:19px;height:19px;border-radius:50%;display:grid;place-items:center;
+  background:rgba(255,255,255,.2);transition:var(--tr);}
+.repere button:hover{background:rgba(255,255,255,.4);}
+.repere svg{width:9px;height:9px;stroke:currentColor;stroke-width:2.6;fill:none;}
+.rien{padding:60px 0;text-align:center;color:var(--gris-c);font-size:14.5px;}
+
+/* ---------- fiche produit ---------- */
+.fiche{position:fixed;inset:0;z-index:120;display:none;align-items:center;justify-content:center;padding:4vmin;}
+.fiche[open]{display:flex;}
+.voile{position:absolute;inset:0;background:rgba(5,5,6,.82);backdrop-filter:blur(7px);}
+.panneau{position:relative;width:min(1020px,100%);max-height:92vh;overflow:auto;
+  background:var(--noir);color:var(--craie);border:1px solid var(--ligne-s);
+  border-radius:var(--r-l);display:grid;grid-template-columns:.92fr 1.08fr;
+  --ligne:var(--ligne-s);--gris:var(--gris-s);--carte:var(--noir2);}
+@media(max-width:840px){.panneau{grid-template-columns:1fr;}}
+.panneau .gauche{padding:clamp(18px,2.4vw,26px);border-right:1px solid var(--ligne-s);}
+@media(max-width:840px){.panneau .gauche{border-right:0;border-bottom:1px solid var(--ligne-s);}}
+.cadre{aspect-ratio:1;display:grid;place-items:center;background:var(--noir2);
+  border:1px solid var(--ligne-s);border-radius:var(--r);overflow:hidden;}
+.cadre img{max-width:88%;max-height:88%;width:auto;height:auto;border-radius:var(--r-s);}
+.miniatures{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;}
+.miniatures button{width:54px;height:54px;border-radius:var(--r-s);overflow:hidden;
+  border:1px solid var(--ligne-s);background:var(--noir2);padding:3px;opacity:.55;transition:var(--tr);}
+.miniatures button[aria-pressed="true"],.miniatures button:hover{opacity:1;}
+.miniatures img{width:100%;height:100%;object-fit:contain;}
+.panneau .droite{padding:clamp(24px,3vw,40px);display:flex;flex-direction:column;gap:15px;}
+.panneau h2{font-size:clamp(26px,3.6vw,46px);line-height:1.02;}
+.panneau .desc{font-size:14.5px;line-height:1.75;color:var(--gris-s);white-space:pre-line;}
+.panneau .prix{font-size:22px;font-weight:500;}
+.panneau .port{font-size:11.5px;letter-spacing:.05em;color:var(--gris-s);margin-top:-9px;}
+.variantes{display:flex;flex-direction:column;gap:8px;}
+.variantes .pills{gap:8px;}
+.variantes .pill{border-color:var(--ligne-s);color:var(--craie);}
+.variantes .pill:hover{border-color:var(--craie);}
+.variantes .pill[aria-pressed="true"]{background:var(--craie);color:var(--noir);border-color:var(--craie);}
+.fermer{position:absolute;right:12px;top:12px;z-index:3;width:38px;height:38px;border-radius:50%;
+  border:1px solid var(--ligne-s);display:grid;place-items:center;background:rgba(10,10,11,.75);
+  color:var(--craie);transition:var(--tr);}
+.fermer:hover{background:var(--craie);color:var(--noir);}
+.fermer svg{width:15px;height:15px;stroke:currentColor;stroke-width:2;fill:none;}
+</style>
+</head>
+<body>
+
+<nav data-oz-nav></nav>
+
+<section class="sombre tete sec" data-forme style="padding-bottom:clamp(34px,4vw,52px);--f-droite:-14%;--f-bas:-42%;--f-large:58%;--f-opacite:.07">
+  <div class="wrap in">
+    <h1 class="titre t2">Shop</h1>
+  </div>
+</section>
+
+<section class="sombre" style="padding-bottom:clamp(50px,6vw,84px)">
+  <div class="wrap">
+    <div class="entete"><h2 class="titre t3">Collections</h2></div>
+    <ul class="colls" id="colls"></ul>
+  </div>
+</section>
+
+<section class="clair" style="padding-bottom:clamp(66px,8vw,110px)">
+  <div class="filtres">
+    <div class="wrap in">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div class="pills" id="pills"></div><span id="repere"></span></div>
+      <div class="tri">
+        <span>Sort</span>
+        <div class="choix" id="tri"></div>
+      </div>
+    </div>
+  </div>
+  <div class="wrap">
+    <ul class="grille" id="grille"></ul>
+    <p class="rien" id="rien" hidden>Nothing in this category yet — it will fill up.</p>
+  </div>
+</section>
+
+<footer data-oz-pied></footer>
+
+<!-- ======================= FICHE PRODUIT ======================= -->
+<div class="fiche" id="fiche" role="dialog" aria-modal="true" aria-labelledby="ficheTitre">
+  <div class="voile" data-fermer></div>
+  <div class="panneau sombre">
+    <button class="fermer" type="button" data-fermer aria-label="Close">
+      <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <div class="gauche">
+      <div class="cadre"><img id="ficheImage" src="" alt=""></div>
+      <div class="miniatures" id="ficheMinis"></div>
+    </div>
+    <div class="droite">
+      <p class="sur" id="ficheCat"></p>
+      <h2 class="titre" id="ficheTitre"></h2>
+      <p class="prix" id="fichePrix"></p>
+      <p class="port">Shipping not included</p>
+      <div class="variantes" id="ficheVariantes" hidden>
+        <p class="sur">Format</p>
+        <div class="pills" id="ficheVarPills"></div>
+      </div>
+      <p class="desc" id="ficheDesc"></p>
+      <button class="lire-plus" type="button" id="ficheLire" hidden>Read more</button>
+      <div style="margin-top:auto;padding-top:12px">
+        <a class="btn" id="ficheAchat" href="#" target="_blank" rel="noopener">Order now</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="/supabase-client.js"></script>
+<script src="/v2/ozeil.js"></script>
+<script>
+(async function () {
+  'use strict';
+  var oz = window.ozeil;
+  var sb = window.ozeilSupabase;
+
+  var grille = document.getElementById('grille');
+  var rien = document.getElementById('rien');
+
+  // ---------- donnees ----------
+  grille.innerHTML = '<li class="oz-patiente" style="grid-column:1/-1;padding:60px 0">' + oz.attente() + '</li>';
+  var res = await oz.produits();
+  if (res.erreur) { grille.innerHTML = ''; rien.hidden = false; rien.textContent = "The catalogue couldn’t be loaded."; return; }
+  var produits = res.liste.filter(oz.enVente);
+
+  var collections = [];
+  if (sb) {
+    var rc = await sb.from('collections').select('*').order('created_at', { ascending: true });
+    collections = rc.error ? [] : (rc.data || []).map(oz.local);
+  }
+  var nomColl = {};
+  collections.forEach(function (c) { nomColl[c.id] = c.title; });
+
+  // ---------- collections ----------
+  document.getElementById('colls').innerHTML = collections.map(function (c) {
+    return '<li><a class="coll" href="?coll=' + c.id + '">' +
+      (c.image_url ? '<img src="' + c.image_url + '" alt="" loading="lazy">' : '') +
+      '<span class="nom"><span class="titre t3">' + (c.title || '') + '</span></span></a></li>';
+  }).join('');
+
+  // ---------- filtres ----------
+  // Toutes les categories, meme celles encore vides : la bande de l'accueil les
+  // propose, la boutique doit donc pouvoir les honorer. Sans ca le filtre etait
+  // silencieusement ignore et le visiteur recevait tout le catalogue.
+  var compte = {};
+  produits.forEach(function (p) { if (p.category) compte[p.category] = (compte[p.category] || 0) + 1; });
+  var cats = [''].concat(Object.keys(oz.CATEGORIES));
+
+  var params = new URLSearchParams(location.search);
+  var catActive = params.get('cat') || '';
+  var collActive = params.get('coll') || '';
+  if (!cats.includes(catActive)) catActive = '';
+
+  document.getElementById('pills').innerHTML = cats.map(function (c) {
+    return '<button class="pill' + (c && !compte[c] ? ' vide' : '') + '" type="button" data-cat="' + c +
+      '" aria-pressed="' + (c === catActive) + '">' + (c ? oz.CATEGORIES[c] : 'All') + '</button>';
+  }).join('');
+
+  var TRIS = [
+    { c: 'recent', t: 'Newest' },
+    { c: 'prix-bas', t: 'Price ↑' },
+    { c: 'prix-haut', t: 'Price ↓' },
+    { c: 'az', t: 'A–Z' }
+  ];
+  var triActif = 'recent';
+  document.getElementById('tri').innerHTML = TRIS.map(function (t) {
+    return '<button type="button" data-tri="' + t.c + '" aria-pressed="' + (t.c === triActif) + '">' + t.t + '</button>';
+  }).join('');
+
+  function trie(liste) {
+    var l = liste.slice();
+    if (triActif === 'prix-bas') l.sort(function (a, b) { return a.price - b.price; });
+    else if (triActif === 'prix-haut') l.sort(function (a, b) { return b.price - a.price; });
+    else if (triActif === 'az') l.sort(function (a, b) { return (a.title || '').localeCompare(b.title || '', 'fr'); });
+    return l;
+  }
+
+  function dessine() {
+    var l = produits.filter(function (p) {
+      if (catActive && p.category !== catActive) return false;
+      if (collActive && p.collection_id !== collActive) return false;
+      return true;
+    });
+    l = trie(l);
+    var rep = document.getElementById('repere');
+    rep.innerHTML = collActive && nomColl[collActive]
+      ? '<span class="repere">' + nomColl[collActive] +
+        '<button type="button" id="videColl" aria-label="Remove the collection filter">' +
+        '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span>'
+      : '';
+    var vc = document.getElementById('videColl');
+    if (vc) vc.addEventListener('click', function () {
+      collActive = '';
+      history.replaceState(null, '', location.pathname);
+      dessine();
+    });
+    rien.hidden = l.length > 0;
+    grille.innerHTML = l.map(function (p, i) {
+      return '<li><button class="carte" type="button" data-id="' + p.id + '" style="text-align:left;width:100%">' +
+        '<div class="ph"><img src="' + p.image_url + '" alt="' + (p.title || '').replace(/"/g, '&quot;') + '" loading="' + (i < 8 ? 'eager' : 'lazy') + '"></div>' +
+        '<h3>' + (p.title || '') + '</h3>' +
+        '<p class="prix">' + oz.prix(p.price) +
+          (p.variants && p.variants.length ? ' · ' + (p.variants.length + 1) + ' options' : '') +
+        '</p></button></li>';
+    }).join('');
+  }
+
+  document.getElementById('pills').addEventListener('click', function (e) {
+    var b = e.target.closest('.pill'); if (!b) return;
+    catActive = b.dataset.cat;
+    collActive = '';
+    [].forEach.call(this.children, function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+    dessine();
+  });
+  document.getElementById('tri').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    triActif = b.dataset.tri;
+    [].forEach.call(this.children, function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+    dessine();
+  });
+
+  dessine();
+
+  // ---------- fiche produit ----------
+  var fiche = document.getElementById('fiche');
+  var elImage = document.getElementById('ficheImage');
+  var elMinis = document.getElementById('ficheMinis');
+  var elAchat = document.getElementById('ficheAchat');
+  var elPrix = document.getElementById('fichePrix');
+  var dernierFocus = null;
+
+  function ouvre(p) {
+    dernierFocus = document.activeElement;
+    document.getElementById('ficheTitre').textContent = p.title || '';
+    document.getElementById('ficheCat').textContent =
+      [oz.CATEGORIES[p.category], nomColl[p.collection_id]].filter(Boolean).join(' · ');
+    var desc = document.getElementById('ficheDesc');
+    desc.textContent = p.description || '';
+    oz.replier(desc, document.getElementById('ficheLire'), 6);
+
+    var images = [p.image_url].concat(p.gallery_urls || []).filter(Boolean);
+    elImage.src = images[0] || '';
+    elImage.alt = p.title || '';
+    elMinis.innerHTML = images.length > 1 ? images.map(function (u, i) {
+      return '<button type="button" aria-pressed="' + (i === 0) + '"><img src="' + u + '" alt=""></button>';
+    }).join('') : '';
+    elMinis.onclick = function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      var i = [].indexOf.call(elMinis.children, b);
+      elImage.src = images[i];
+      [].forEach.call(elMinis.children, function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+    };
+
+    // variantes : le produit de base + ses declinaisons
+    var vars = (p.variants || []).filter(function (v) { return v.label && v.printify_url; });
+    var zoneVar = document.getElementById('ficheVariantes');
+    var pills = document.getElementById('ficheVarPills');
+    function pose(prix, lien) {
+      elPrix.textContent = oz.prix(prix);
+      if (lien) { elAchat.href = lien; elAchat.hidden = false; }
+      else { elAchat.hidden = true; }
+    }
+    if (vars.length) {
+      var choix = [{ label: oz.CATEGORIES[p.category] || 'Standard', price: p.price, printify_url: p.printify_url }]
+        .concat(vars.map(function (v) {
+          return { label: v.label, price: (v.price != null ? v.price : p.price), printify_url: v.printify_url };
+        }));
+      zoneVar.hidden = false;
+      pills.innerHTML = choix.map(function (c, i) {
+        return '<button class="pill" type="button" aria-pressed="' + (i === 0) + '">' + c.label + '</button>';
+      }).join('');
+      pills.onclick = function (e) {
+        var b = e.target.closest('.pill'); if (!b) return;
+        var i = [].indexOf.call(pills.children, b);
+        [].forEach.call(pills.children, function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+        pose(choix[i].price, choix[i].printify_url);
+      };
+      pose(choix[0].price, choix[0].printify_url);
+    } else {
+      zoneVar.hidden = true;
+      pose(p.price, p.printify_url);
+    }
+
+    fiche.setAttribute('open', '');
+    document.body.style.overflow = 'hidden';
+    document.querySelector('.fermer').focus();
+  }
+
+  function ferme() {
+    fiche.removeAttribute('open');
+    document.body.style.overflow = '';
+    if (dernierFocus) dernierFocus.focus();
+  }
+
+  grille.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-id]'); if (!b) return;
+    var p = produits.find(function (x) { return x.id === b.dataset.id; });
+    if (p) ouvre(p);
+  });
+  fiche.addEventListener('click', function (e) { if (e.target.closest('[data-fermer]')) ferme(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && fiche.hasAttribute('open')) ferme(); });
+
+  oz.poseMontee();
+})();
+</script>
+
+</body>
+</html>
