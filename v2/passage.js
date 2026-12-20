@@ -114,6 +114,8 @@
   function ouvrir() {
     var v = voile;
     if (!v) return;
+    window.ozeilVoile = false;
+    document.dispatchEvent(new Event('ozeil:ouvert'));
     animer(OUVRE, v.ouvrir, function () {
       v.oter();
       if (voile === v) voile = null;
@@ -225,9 +227,14 @@
 
   var apercu = /[?&]chargement=apercu/.test(location.search);
 
-  if (!calme) {
+  // <html data-intro> : la page a sa propre intro (The Switch). On ne met pas un
+  // chargement devant ; a l'arrivee, la forme s'ouvre tout de suite dessus.
+  var intro = document.documentElement.hasAttribute('data-intro');
+
+  if (!calme && (!intro || arrive || apercu)) {
     voile = poser();
     voile.plein();
+    window.ozeilVoile = true;
     var debut = Date.now(), montre = null, depuis = 0;
     var montrer = function () {
       montre = chargeur();
@@ -245,8 +252,9 @@
       (function attendre() {
         var trop = Date.now() - debut > 7000;          // jamais plus de 7 s
         var assez = !montre || Date.now() - depuis > UN_ECHANGE;  // au moins un échange
-        if ((pretes() || trop) && assez) return decouvrir();
-        if (!montre && Date.now() - debut > 350) montrer();
+        var prete = intro ? document.readyState !== 'loading' : pretes();
+        if ((prete || trop) && assez) return decouvrir();
+        if (!montre && !intro && Date.now() - debut > 350) montrer();
         setTimeout(attendre, 80);
       })();
     }

@@ -111,7 +111,7 @@
           '<div><h4>Naviguer</h4><ul>' +
             '<li><a href="/v2/">Accueil</a></li>' +
             '<li><a href="/v2/boutique">Boutique</a></li>' +
-            '<li><a href="/the-switch">The Switch</a></li>' +
+            '<li><a href="/v2/the-switch">The Switch</a></li>' +
             '<li><a href="/projet-laura">Projet Laura</a></li>' +
             '<li><a href="/v2/#la-marque">À propos</a></li>' +
           '</ul></div>' +
@@ -278,7 +278,7 @@
   // Les photos produit : le petit sigle tient la place tant que l'image n'est
   // pas arrivee. Rien a faire dans les pages, il suffit d'etre dans une de ces
   // zones.
-  var ZONES = '.carte .ph, .vue-grande, .cadre, .diapo .visuel';
+  var ZONES = '.carte .ph, .vue-grande, .cadre, .diapo .visuel, .photo-attente';
 
   function libere(img) {
     var zone = img.parentElement;
