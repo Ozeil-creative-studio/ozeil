@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Studio 3D — Ozeil</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;}
+  body.verif{visibility:hidden;}
+  html,body{height:100%;margin:0;}
+  body{background:#0A0A0B;color:#F4F2ED;font-family:Inter,system-ui,sans-serif;font-size:14px;display:grid;grid-template-columns:1fr 400px;overflow:hidden;}
+  #zone{position:relative;display:grid;place-items:center;padding:20px;min-width:0;min-height:0;background:#050506;}
+  #zone canvas{display:block;max-width:100%;max-height:calc(100vh - 40px);height:auto;width:auto;border-radius:5px;box-shadow:0 20px 80px rgba(0,0,0,.6);}
+  #etat{position:absolute;left:28px;top:24px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#8d8d92;pointer-events:none;}
+  #rec{position:absolute;right:28px;top:24px;display:none;align-items:center;gap:8px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#ff5a4f;}
+  #rec i{width:10px;height:10px;border-radius:50%;background:#ff3b30;animation:cl 1s infinite;}
+  @keyframes cl{50%{opacity:.25}}
+  aside{height:100vh;overflow-y:auto;padding:22px 22px 40px;border-left:1px solid #1d1d20;background:#0A0A0B;}
+  h1{font:400 34px/1 Anton,sans-serif;text-transform:uppercase;margin:0 0 4px;letter-spacing:.01em;}
+  .sous{color:#8d8d92;margin:0 0 22px;font-size:13px;}
+  h2{font:400 15px/1 Anton,sans-serif;text-transform:uppercase;letter-spacing:.08em;margin:26px 0 12px;color:#F4F2ED;}
+  .rangee{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
+  button,.btn{font:inherit;cursor:pointer;border-radius:5px;padding:9px 14px;border:1px solid #2d2d31;background:#141416;color:#F4F2ED;transition:.15s;}
+  button:hover,.btn:hover{border-color:#F4F2ED;}
+  button[aria-pressed="true"],.plein{background:#F4F2ED;color:#0A0A0B;border-color:#F4F2ED;font-weight:600;}
+  .grand{width:100%;padding:13px;font-weight:600;letter-spacing:.04em;}
+  .rouge{background:#ff3b30;border-color:#ff3b30;color:#fff;}
+  .pastilles{display:flex;gap:8px;flex-wrap:wrap;}
+  .pastilles button{width:34px;height:34px;padding:0;border-radius:50%;border:2px solid #2d2d31;}
+  .pastilles button[aria-pressed="true"]{border-color:#F4F2ED;box-shadow:0 0 0 2px #0A0A0B inset;}
+  input[type=color]{width:34px;height:34px;padding:0;border:2px solid #2d2d31;border-radius:50%;background:none;cursor:pointer;}
+  label.reg{display:grid;grid-template-columns:78px 1fr 40px;gap:8px;align-items:center;font-size:12px;color:#b9b6ae;margin:6px 0;}
+  label.reg output{text-align:right;color:#8d8d92;}
+  input[type=range]{width:100%;accent-color:#F4F2ED;}
+  input[type=file]{display:none;}
+  .carte{border:1px solid #1d1d20;border-radius:5px;padding:14px;background:#0f0f11;margin-bottom:10px;}
+  .carte b{font-weight:600;}
+  .petit{font-size:12px;color:#8d8d92;line-height:1.5;margin:8px 0 0;}
+  .plan{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:9px 10px;border:1px solid #1d1d20;border-radius:5px;margin-bottom:6px;background:#0f0f11;}
+  .plan input[type=number]{width:54px;background:#141416;border:1px solid #2d2d31;color:#F4F2ED;border-radius:4px;padding:5px;font:inherit;}
+  .plan input[type=checkbox]{accent-color:#F4F2ED;width:16px;height:16px;}
+  .plan span small{display:block;color:#8d8d92;font-size:11px;}
+  #resultat video{width:100%;border-radius:5px;margin-top:10px;background:#000;}
+  #resultat a{display:block;margin-top:8px;}
+  .msg{color:#ffb35c;font-size:12px;margin-top:8px;line-height:1.5;}
+</style>
+</head>
+<body class="verif">
+
+<div id="zone">
+  <div id="etat"></div>
+  <div id="rec"><i></i> Enregistrement</div>
+  <div id="scene"></div>
+</div>
+
+<aside>
+  <a href="dashboard.html" style="color:#8d8d92;font-size:12px;text-decoration:none">← Retour au tableau de bord</a>
+  <h1 style="margin-top:10px">Studio 3D</h1>
+  <p class="sous">Place un design sur un T-shirt ou un hoodie et filme-le.</p>
+
+  <h2>Vêtement</h2>
+  <div class="rangee" id="vetements">
+    <button data-v="tshirt" aria-pressed="true">T-shirt</button>
+    <button data-v="hoodie" aria-pressed="false">Hoodie</button>
+  </div>
+  <div class="rangee" style="margin-top:10px">
+    <label class="btn" for="fModele">Charger mon modèle .glb</label>
+    <input type="file" id="fModele" accept=".glb,.gltf,model/gltf-binary">
+    <button id="pivoter" style="display:none">Pivoter 90°</button>
+    <button id="retirerModele" style="display:none">Modèle d'origine</button>
+  </div>
+  <p class="petit" id="infoModele">Modèles provisoires faits par code. Dépose un vrai modèle (.glb) pour un rendu réaliste.</p>
+
+  <h2>Couleur du vêtement</h2>
+  <div class="pastilles" id="couleurs"></div>
+
+  <h2>Designs (PNG transparent)</h2>
+  <div class="carte" id="carteFront"></div>
+  <div class="carte" id="carteBack"></div>
+
+  <h2>Plans de la vidéo</h2>
+  <div id="plans"></div>
+  <div class="rangee" style="margin-top:8px">
+    <button id="apercu" class="plein">▶ Aperçu</button>
+    <button id="libre">Vue libre</button>
+  </div>
+
+  <h2>Format</h2>
+  <div class="rangee" id="formats">
+    <button data-f="9x16" aria-pressed="true">Vertical 9:16</button>
+    <button data-f="1x1" aria-pressed="false">Carré 1:1</button>
+    <button data-f="16x9" aria-pressed="false">Horizontal 16:9</button>
+  </div>
+
+  <h2>Fond</h2>
+  <div class="pastilles" id="fonds"></div>
+
+  <h2>Enregistrer</h2>
+  <button id="enregistrer" class="grand rouge">● Enregistrer la vidéo</button>
+  <button id="image" class="grand" style="margin-top:8px">Image fixe (PNG)</button>
+  <div id="resultat"></div>
+  <p class="msg" id="avertissement"></p>
+</aside>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="supabase-client.js"></script>
+
+<script type="importmap">
+{ "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+} }
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { DecalGeometry } from 'three/addons/geometries/DecalGeometry.js';
+import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+
+// page privee : il faut etre connecte (sauf en local, pour les essais)
+if (!['localhost', '127.0.0.1'].includes(location.hostname)) {
+  const sb = window.ozeilSupabase;
+  const session = sb ? (await sb.auth.getSession()).data.session : null;
+  if (!session) { location.href = '/login'; throw new Error('non connecte'); }
+}
+document.body.classList.remove('verif');
+
+const $ = (s, p = document) => p.querySelector(s);
+const rad = d => d * Math.PI / 180;
+const m = (a, b, p) => a + (b - a) * p;
+const borne = x => Math.min(1, Math.max(0, x));
+const doux = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const sous = (p, a, b) => borne((p - a) / (b - a));
+
+// ---------------------------------------------------------------- etat
+const COULEURS = [['Noir', '#111113'], ['Blanc', '#efede8'], ['Gris', '#6d6d70'], ['Marine', '#16233f'], ['Crème', '#e3dac6'], ['Brique', '#8a3128'], ['Forêt', '#1f3b2a']];
+const FONDS = [['Noir', '#08080a'], ['Papier', '#ece9e2'], ['Anthracite', '#232326'], ['Dégradé', 'degrade'], ['Transparent', 'transparent'], ['Vert incrustation', '#00b140']];
+const FORMATS = { '9x16': [1080, 1920], '1x1': [1080, 1080], '16x9': [1920, 1080] };
+const etat = {
+  vetement: 'tshirt', couleur: COULEURS[0][1], format: '9x16', fond: FONDS[0][1],
+  externe: { tshirt: null, hoodie: null }, pivot: { tshirt: 0, hoodie: 0 },
+  designs: { front: null, back: null }
+};
+
+// ---------------------------------------------------------------- moteur
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setClearColor(0x000000, 0);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+renderer.setPixelRatio(1);
+$('#scene').replaceWith(renderer.domElement);
+const canvas = renderer.domElement;
+
+const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+const camera = new THREE.PerspectiveCamera(28, 9 / 16, 0.05, 50);
+const VUE_LIBRE = { pos: new THREE.Vector3(0, 0.1, 3.7), cible: new THREE.Vector3(0, 0, 0) };
+camera.position.copy(VUE_LIBRE.pos);
+const controles = new OrbitControls(camera, canvas);
+controles.enableDamping = true; controles.target.copy(VUE_LIBRE.cible);
+controles.minDistance = 0.6; controles.maxDistance = 8;
+
+const cle = new THREE.DirectionalLight(0xffffff, 2.3); cle.position.set(2.2, 3.2, 4);
+const remplissage = new THREE.DirectionalLight(0xdfe6ff, 0.7); remplissage.position.set(-3, 1, 2.5);
+const contre = new THREE.DirectionalLight(0xffffff, 1.6); contre.position.set(0, 2.5, -4);
+scene.add(cle, remplissage, contre);
+
+// ombre douce sous le vetement
+function texOmbre() {
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const x = c.getContext('2d'); const g = x.createRadialGradient(128, 128, 0, 128, 128, 128);
+  g.addColorStop(0, 'rgba(0,0,0,.65)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  x.fillStyle = g; x.fillRect(0, 0, 256, 256);
+  return new THREE.CanvasTexture(c);
+}
+const ombre = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 2.2), new THREE.MeshBasicMaterial({ map: texOmbre(), transparent: true, depthWrite: false }));
+ombre.rotation.x = -Math.PI / 2; ombre.position.y = -0.95;
+scene.add(ombre);
+
+const racine = new THREE.Group(); scene.add(racine);        // le vetement (tourne pendant les plans)
+let modele = null, modeleExterne = false;
+const decals = [];
+const pointDesign = { front: new THREE.Vector3(0, 0.2, 0.1), back: new THREE.Vector3(0, 0.2, -0.1) };
+
+// ---------------------------------------------------------------- tissu
+function texTissu() {
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const x = c.getContext('2d'); x.fillStyle = '#808080'; x.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 14000; i++) {
+    const v = 90 + Math.random() * 90 | 0; x.fillStyle = 'rgb(' + v + ',' + v + ',' + v + ')';
+    x.fillRect(Math.random() * 256, Math.random() * 256, Math.random() < .5 ? 1 : 3, Math.random() < .5 ? 3 : 1);
+  }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(26, 26);
+  return t;
+}
+const TEX_TISSU = texTissu();
+function creerTissu(ancien) {
+  const mat = new THREE.MeshPhysicalMaterial({ color: etat.couleur, roughness: 0.95, metalness: 0, sheen: 0.4, sheenRoughness: 0.8, sheenColor: new THREE.Color('#9a9a9a'), bumpMap: TEX_TISSU, bumpScale: 0.5, side: THREE.DoubleSide });
+  if (ancien) { if (ancien.normalMap) mat.normalMap = ancien.normalMap; if (ancien.aoMap) mat.aoMap = ancien.aoMap; if (ancien.roughnessMap) mat.roughnessMap = ancien.roughnessMap; }
+  mat.envMapIntensity = 0.45;
+  return mat;
+}
+const tissus = [];
+
+// ---------------------------------------------------------------- vetements par code
+function lisser(pts, n) {
+  for (let k = 0; k < n; k++) {
+    const out = [];
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[i], b = pts[(i + 1) % pts.length];
+      out.push([.75 * a[0] + .25 * b[0], .75 * a[1] + .25 * b[1]], [.25 * a[0] + .75 * b[0], .25 * a[1] + .75 * b[1]]);
+    }
+    pts = out;
+  }
+  return pts;
+}
+function extrusion(points, profondeur, bombe) {
+  const shape = new THREE.Shape(points.map(p => new THREE.Vector2(p[0], p[1])));
+  const g = new THREE.ExtrudeGeometry(shape, { depth: profondeur, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.04, bevelSegments: 5, curveSegments: 10, steps: 1 });
+  g.translate(0, 0, -profondeur / 2);
+  // on recoupe les grands triangles (les deux faces) pour que le bombement soit doux
+  const p = g.attributes.position.array, out = [];
+  const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+  const mil = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
+  const tri = (a, b, c, n) => {
+    if (n > 0 && Math.max(dist(a, b), dist(b, c), dist(c, a)) > 0.06) {
+      const ab = mil(a, b), bc = mil(b, c), ca = mil(c, a);
+      tri(a, ab, ca, n - 1); tri(ab, b, bc, n - 1); tri(ca, bc, c, n - 1); tri(ab, bc, ca, n - 1);
+    } else out.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]);
+  };
+  for (let i = 0; i < p.length; i += 9) tri([p[i], p[i + 1], p[i + 2]], [p[i + 3], p[i + 4], p[i + 5]], [p[i + 6], p[i + 7], p[i + 8]], 6);
+  let g2 = new THREE.BufferGeometry();
+  g2.setAttribute('position', new THREE.BufferAttribute(new Float32Array(out), 3));
+  g2 = mergeVertices(g2, 1e-4);
+  if (bombe) {
+    const pos = g2.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+      const r = Math.min(1, Math.hypot(x / 0.5, y / 0.72));
+      pos.setZ(i, z + Math.sign(z) * bombe * (1 - r * r));
+    }
+  }
+  const pos2 = g2.attributes.position, uv = new Float32Array(pos2.count * 2);
+  for (let i = 0; i < pos2.count; i++) { uv[i * 2] = pos2.getX(i); uv[i * 2 + 1] = pos2.getY(i); }
+  g2.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  g2.computeVertexNormals();
+  return g2;
+}
+function moitieVersComplet(demi) { return demi.concat(demi.slice(1, -1).reverse().map(p => [-p[0], p[1]])); }
+function nouveauMesh(geo, cible) {
+  const mat = creerTissu(); tissus.push(mat);
+  const mesh = new THREE.Mesh(geo, mat); mesh.userData.cible = !!cible; return mesh;
+}
+function fabriquerTshirt() {
+  const g = new THREE.Group();
+  const demi = [[0, .545], [.10, .585], [.145, .625], [.36, .60], [.64, .40], [.555, .225], [.385, .285], [.385, -.60], [0, -.60]];
+  g.add(nouveauMesh(extrusion(lisser(moitieVersComplet(demi), 3), 0.1, 0.06), true));
+  return g;
+}
+function fabriquerHoodie() {
+  const g = new THREE.Group();
+  const demi = [[0, .56], [.11, .59], [.16, .63], [.40, .585], [.78, -.34], [.64, -.385], [.43, .07], [.42, -.64], [0, -.64]];
+  g.add(nouveauMesh(extrusion(lisser(moitieVersComplet(demi), 3), 0.16, 0.07), true));
+  // capuche (visible de dos et autour du col)
+  const cap = new THREE.Shape(); cap.absellipse(0, 0, 0.21, 0.24, 0, Math.PI * 2, false, 0);
+  const hg = new THREE.ExtrudeGeometry(cap, { depth: 0.16, bevelEnabled: true, bevelThickness: .06, bevelSize: .05, bevelSegments: 6, curveSegments: 24 });
+  const hood = nouveauMesh(hg, false); hood.position.set(0, 0.67, -0.17); hood.rotation.x = -0.22; g.add(hood);
+  // poche kangourou
+  const poche = lisser([[-.27, 0], [.27, 0], [.32, -.24], [-.32, -.24]], 3);
+  const pg = new THREE.ExtrudeGeometry(new THREE.Shape(poche.map(p => new THREE.Vector2(p[0], p[1]))), { depth: 0.02, bevelEnabled: true, bevelThickness: .015, bevelSize: .015, bevelSegments: 3 });
+  const pm = nouveauMesh(pg, false); pm.position.set(0, -0.2, 0.2); g.add(pm);
+  // cordons
+  [-1, 1].forEach(s => {
+    const c = nouveauMesh(new THREE.CylinderGeometry(0.009, 0.009, 0.3, 8), false);
+    c.position.set(s * 0.06, 0.46, 0.2); c.rotation.z = s * 0.05; g.add(c);
+  });
+  return g;
+}
+
+// ---------------------------------------------------------------- charger un vrai modele
+const chargeur = new GLTFLoader();
+function normaliser(obj) {
+  const boite = new THREE.Box3().setFromObject(obj);
+  const taille = boite.getSize(new THREE.Vector3());
+  const k = 1.45 / Math.max(taille.x, taille.y, taille.z);
+  obj.scale.multiplyScalar(k);
+  const b2 = new THREE.Box3().setFromObject(obj);
+  const c = b2.getCenter(new THREE.Vector3());
+  obj.position.sub(c);
+  const g = new THREE.Group(); g.add(obj);
+  return g;
+}
+function adopterModele(gltfScene) {
+  gltfScene.traverse(o => { if (o.isMesh) { o.material = creerTissu(o.material); tissus.push(o.material); o.userData.cible = true; } });
+  return normaliser(gltfScene);
+}
+function chargerGLB(url) {
+  return new Promise((ok, ko) => chargeur.load(url, g => ok(adopterModele(g.scene)), undefined, ko));
+}
+
+// ---------------------------------------------------------------- mise en place du vetement
+function afficherVetement() {
+  if (modele) { racine.remove(modele); modele = null; }
+  const ext = etat.externe[etat.vetement];
+  modeleExterne = !!ext;
+  tissus.length = 0;
+  if (ext) { modele = ext.clone(true); modele.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); tissus.push(o.material); } }); }
+  else modele = etat.vetement === 'tshirt' ? fabriquerTshirt() : fabriquerHoodie();
+  modele.rotation.y = rad(etat.pivot[etat.vetement]);
+  racine.add(modele);
+  appliquerCouleur();
+  $('#pivoter').style.display = ext ? '' : 'none';
+  $('#retirerModele').style.display = ext ? '' : 'none';
+  $('#infoModele').textContent = ext ? 'Ton modèle est affiché. Si l\u2019avant n\u2019est pas face à toi, utilise « Pivoter 90° ».' : 'Modèles provisoires faits par code. Dépose un vrai modèle (.glb) pour un rendu réaliste.';
+  reconstruireDecals();
+}
+function appliquerCouleur() { tissus.forEach(t => t.color.set(etat.couleur)); }
+
+// ---------------------------------------------------------------- designs (decals)
+let enAttente = false;
+function reconstruireDecals() {
+  if (enAttente) return;
+  enAttente = true;
+  requestAnimationFrame(() => { enAttente = false; construireDecals(); });
+}
+function construireDecals() {
+  decals.forEach(d => { racine.remove(d); d.geometry.dispose(); }); decals.length = 0;
+  if (!modele) return;
+  const sauvPos = racine.position.clone(), sauvRot = racine.rotation.clone();
+  racine.position.set(0, 0, 0); racine.rotation.set(0, 0, 0); racine.updateMatrixWorld(true);
+  const cibles = []; modele.traverse(o => { if (o.isMesh && o.userData.cible) cibles.push(o); });
+  const boite = new THREE.Box3().setFromObject(modele);
+  const taille = boite.getSize(new THREE.Vector3()), centre = boite.getCenter(new THREE.Vector3());
+  ['front', 'back'].forEach(face => {
+    const d = etat.designs[face];
+    if (!d) return;
+    const sens = face === 'front' ? 1 : -1;
+    const px = centre.x + d.x * sens * taille.x * 0.28, py = centre.y + d.y * taille.y * 0.4;
+    const origine = new THREE.Vector3(px, py, sens > 0 ? boite.max.z + 1 : boite.min.z - 1);
+    const rayon = new THREE.Raycaster(origine, new THREE.Vector3(0, 0, -sens));
+    const touche = rayon.intersectObjects(cibles, false)[0];
+    if (!touche) return;
+    const normale = touche.face.normal.clone().transformDirection(touche.object.matrixWorld);
+    const aide = new THREE.Object3D(); aide.position.copy(touche.point);
+    aide.lookAt(touche.point.clone().add(normale)); aide.rotateZ(rad(d.rot));
+    const largeur = d.taille * 0.9;
+    const geo = new DecalGeometry(touche.object, touche.point, new THREE.Euler().copy(aide.rotation), new THREE.Vector3(largeur, largeur / d.aspect, 0.5));
+    const mat = new THREE.MeshStandardMaterial({ map: d.texture, transparent: true, roughness: 0.78, metalness: 0, polygonOffset: true, polygonOffsetFactor: -4, depthWrite: false });
+    const mesh = new THREE.Mesh(geo, mat); racine.add(mesh); decals.push(mesh);
+    pointDesign[face].copy(touche.point);
+  });
+  racine.position.copy(sauvPos); racine.rotation.copy(sauvRot); racine.updateMatrixWorld(true);
+}
+
+function chargerDesign(face, fichier) {
+  const url = URL.createObjectURL(fichier);
+  new THREE.TextureLoader().load(url, tex => {
+    tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    const ancien = etat.designs[face];
+    etat.designs[face] = { texture: tex, aspect: tex.image.width / tex.image.height, x: ancien ? ancien.x : 0, y: ancien ? ancien.y : 0.25, taille: ancien ? ancien.taille : 0.5, rot: ancien ? ancien.rot : 0, nom: fichier.name };
+    construireCarte(face); reconstruireDecals();
+  });
+}
+function construireCarte(face) {
+  const carte = $(face === 'front' ? '#carteFront' : '#carteBack');
+  const d = etat.designs[face], titre = face === 'front' ? 'Devant' : 'Derrière';
+  const id = 'f' + face;
+  let html = '<div class="rangee" style="justify-content:space-between"><b>' + titre + '</b><span><label class="btn" for="' + id + '">' + (d ? 'Changer' : 'Ajouter un PNG') + '</label>' +
+    (d ? ' <button data-retirer="' + face + '">Retirer</button>' : '') + '</span></div>' +
+    '<input type="file" id="' + id + '" accept="image/png,image/webp,image/*">';
+  if (d) {
+    html += '<p class="petit">' + d.nom.replace(/</g, '&lt;') + '</p>';
+    [['x', 'Gauche / droite', -1, 1, .01], ['y', 'Haut / bas', -1, 1, .01], ['taille', 'Taille', .1, 1.2, .01], ['rot', 'Rotation', -180, 180, 1]].forEach(r => {
+      html += '<label class="reg">' + r[1] + '<input type="range" data-face="' + face + '" data-cle="' + r[0] + '" min="' + r[2] + '" max="' + r[3] + '" step="' + r[4] + '" value="' + d[r[0]] + '"><output>' + d[r[0]] + '</output></label>';
+    });
+  } else html += '<p class="petit">Un PNG avec fond transparent donne le meilleur résultat.</p>';
+  carte.innerHTML = html;
+  $('#' + id, carte).onchange = e => { if (e.target.files[0]) chargerDesign(face, e.target.files[0]); };
+  const r = $('[data-retirer]', carte); if (r) r.onclick = () => { etat.designs[face] = null; construireCarte(face); reconstruireDecals(); };
+  carte.querySelectorAll('input[type=range]').forEach(inp => inp.oninput = () => {
+    etat.designs[inp.dataset.face][inp.dataset.cle] = Number(inp.value);
+    inp.nextElementSibling.textContent = inp.value; reconstruireDecals();
+  });
+}
+
+// ---------------------------------------------------------------- fond et format
+function fond(valeur) {
+  if (valeur === 'degrade') {
+    const c = document.createElement('canvas'); c.width = 64; c.height = 512;
+    const x = c.getContext('2d'); const g = x.createLinearGradient(0, 0, 0, 512);
+    g.addColorStop(0, '#2b2b30'); g.addColorStop(1, '#050506'); x.fillStyle = g; x.fillRect(0, 0, 64, 512);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; scene.background = t;
+  } else if (valeur === 'transparent') scene.background = null;
+  else scene.background = new THREE.Color(valeur);
+  const transp = valeur === 'transparent';
+  ombre.visible = !transp;                       // sans ombre au sol quand on veut le vêtement seul
+  canvas.style.backgroundImage = transp ? 'conic-gradient(#2a2a2e 25%,#38383d 0 50%,#2a2a2e 0 75%,#38383d 0)' : 'none';
+  canvas.style.backgroundSize = '24px 24px';
+  const av = $('#avertissement');
+  av.textContent = transp ? 'Fond transparent : l\u2019image fixe (PNG) garde la transparence. Un navigateur ne sait pas filmer en transparent : la vidéo sera enregistrée sur fond vert, que tu supprimes ensuite dans CapCut, Premiere ou DaVinci (incrustation / chroma key).' : '';
+}
+function appliquerFormat() {
+  const [w, h] = FORMATS[etat.format];
+  renderer.setSize(w, h, false);
+  canvas.style.aspectRatio = w + ' / ' + h;
+  camera.aspect = w / h; camera.fov = w / h < 1 ? 40 : w / h === 1 ? 32 : 28; camera.updateProjectionMatrix();
+  // garde l'air autour du vetement quel que soit le format
+  VUE_LIBRE.pos.set(0, 0.1, w / h > 1 ? 3.0 : w / h < 1 ? 3.7 : 3.4);
+}
+
+// ---------------------------------------------------------------- les plans
+const C0 = new THREE.Vector3(0, 0, 0);
+const lerpV = (a, b, p) => a.clone().lerp(b, p);
+const PLANS = [
+  { id: 'tour', nom: 'Rotation à 360°', note: 'Le vêtement tourne sur lui-même', duree: 7, actif: true, cam(p) {
+    const e = doux(p); return { yaw: rad(-25 + 360 * e), el: rad(6 + 8 * Math.sin(p * Math.PI)), d: 3.4 - 0.5 * Math.sin(p * Math.PI), tgt: C0 };
+  } },
+  { id: 'zoom', nom: 'Zoom sur l\u2019imprimé', note: 'De loin jusqu\u2019au design de devant', duree: 5, actif: true, cam(p) {
+    const e = doux(p); return { yaw: rad(m(-16, 8, e)), el: rad(m(8, 2, e)), d: m(3.6, 1.15, e), tgt: lerpV(C0, pointDesign.front, e) };
+  } },
+  { id: 'dos', nom: 'Révélation du dos', note: 'Part du devant, finit sur le design de dos', duree: 6.5, actif: true, cam(p) {
+    const a = doux(sous(p, 0.12, 0.78)), b = doux(sous(p, 0.72, 1));
+    const tgt = lerpV(lerpV(pointDesign.front, C0, a), pointDesign.back, b);
+    return { yaw: rad(180 * a), el: rad(m(3, 7, a) - 5 * b), d: b > 0 ? m(3.1, 1.6, b) : m(1.6, 3.1, a), tgt };
+  } },
+  { id: 'plongee', nom: 'Plongée', note: 'De dessus jusqu\u2019au niveau du regard', duree: 5, actif: false, cam(p) {
+    const e = doux(p); return { yaw: rad(m(-40, 0, e)), el: rad(m(72, 4, e)), d: m(3.6, 2.6, e), tgt: C0 };
+  } },
+  { id: 'balayage', nom: 'Balayage', note: 'Le vêtement pivote doucement, la caméra avance', duree: 5, actif: false, cam(p) {
+    const e = doux(p); return { yaw: rad(m(42, -42, e)), el: rad(5), d: m(3.4, 2.2, e), tgt: lerpV(C0, pointDesign.front, e * 0.4) };
+  } }
+];
+function construirePlans() {
+  const zone = $('#plans');
+  zone.innerHTML = PLANS.map((pl, i) => '<div class="plan"><input type="checkbox" data-i="' + i + '"' + (pl.actif ? ' checked' : '') + '><span>' + pl.nom + '<small>' + pl.note + '</small></span><span><input type="number" min="2" max="20" step="0.5" data-d="' + i + '" value="' + pl.duree + '"> s</span></div>').join('');
+  zone.querySelectorAll('[data-i]').forEach(c => c.onchange = () => PLANS[c.dataset.i].actif = c.checked);
+  zone.querySelectorAll('[data-d]').forEach(c => c.onchange = () => PLANS[c.dataset.d].duree = Math.max(2, Math.min(20, Number(c.value) || 5)));
+}
+
+let lecture = null;       // { segments, t0, total, enregistre }
+function placer(r) {
+  racine.rotation.y = r.yaw;
+  const t = r.tgt.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), r.yaw).add(racine.position);
+  camera.position.set(t.x, t.y + r.d * Math.sin(r.el), t.z + r.d * Math.cos(r.el));
+  camera.lookAt(t);
+}
+function lancer(enregistre) {
+  const segs = PLANS.filter(p => p.actif);
+  if (!segs.length) { alert('Coche au moins un plan.'); return false; }
+  controles.enabled = false;
+  lecture = { segs, t0: performance.now(), total: segs.reduce((s, p) => s + p.duree, 0), enregistre: !!enregistre };
+  $('#apercu').textContent = '■ Arrêter';
+  return true;
+}
+function arreter() {
+  lecture = null; controles.enabled = true;
+  racine.rotation.y = 0; camera.position.copy(VUE_LIBRE.pos); controles.target.copy(VUE_LIBRE.cible); camera.lookAt(VUE_LIBRE.cible);
+  $('#apercu').textContent = '▶ Aperçu'; $('#etat').textContent = '';
+}
+
+// ---------------------------------------------------------------- enregistrement
+let enregistreur = null, morceaux = [];
+function formatVideo() {
+  const webm = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
+  const mp4 = ['video/mp4;codecs=avc1.640028', 'video/mp4;codecs=avc1', 'video/mp4'];
+  const essais = mp4.concat(webm);
+  return essais.find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t)) || '';
+}
+function demarrerEnregistrement() {
+  const type = formatVideo();
+  if (!type) { $('#avertissement').textContent = 'Ce navigateur ne sait pas enregistrer de vidéo.'; return false; }
+  const fondAvant = etat.fond;
+  if (fondAvant === 'transparent') fond('#00b140');     // la vidéo ne peut pas être transparente : on filme sur vert
+  const flux = canvas.captureStream(30);
+  enregistreur = new MediaRecorder(flux, { mimeType: type, videoBitsPerSecond: 14e6 });
+  morceaux = [];
+  enregistreur.ondataavailable = e => { if (e.data.size) morceaux.push(e.data); };
+  enregistreur.onstop = () => {
+    const blob = new Blob(morceaux, { type: enregistreur.mimeType });
+    const ext = /mp4/.test(enregistreur.mimeType) ? 'mp4' : 'webm';
+    const url = URL.createObjectURL(blob), nom = 'ozeil-' + etat.vetement + '-' + etat.format + '.' + ext;
+    $('#resultat').innerHTML = '<video src="' + url + '" controls playsinline></video><a class="btn plein" style="text-align:center;text-decoration:none" href="' + url + '" download="' + nom + '">Télécharger ' + nom + '</a>';
+    let note = ext === 'webm' ? 'Ce navigateur a enregistré en WebM. Pour Instagram ou TikTok, ouvre cette page dans Chrome récent pour obtenir un MP4.' : '';
+    if (fondAvant === 'transparent') { fond('transparent'); note = 'Vidéo filmée sur fond vert : supprime le vert dans ton logiciel de montage (incrustation / chroma key). ' + note; }
+    $('#avertissement').textContent = note;
+    $('#rec').style.display = 'none'; $('#enregistrer').textContent = '● Enregistrer la vidéo';
+  };
+  enregistreur.start(250);
+  $('#rec').style.display = 'flex'; $('#enregistrer').textContent = '■ Arrêter l\u2019enregistrement';
+  return true;
+}
+
+// ---------------------------------------------------------------- boucle
+function boucle(now) {
+  requestAnimationFrame(boucle);
+  if (lecture) {
+    const t = (now - lecture.t0) / 1000;
+    if (t >= lecture.total) {
+      const fin = lecture; const dernier = fin.segs[fin.segs.length - 1];
+      placer(dernier.cam(1));
+      if (fin.enregistre && enregistreur && enregistreur.state !== 'inactive') setTimeout(() => enregistreur.stop(), 300);
+      lecture = null; controles.enabled = true;
+      controles.target.copy(VUE_LIBRE.cible);
+      $('#apercu').textContent = '▶ Aperçu'; $('#etat').textContent = 'Plan terminé';
+    } else {
+      let acc = 0;
+      for (const seg of lecture.segs) {
+        if (t < acc + seg.duree) { placer(seg.cam((t - acc) / seg.duree)); $('#etat').textContent = seg.nom + ' · ' + t.toFixed(1) + ' / ' + lecture.total.toFixed(1) + ' s'; break; }
+        acc += seg.duree;
+      }
+    }
+  } else if (!window.__fige) controles.update();
+  renderer.render(scene, camera);
+}
+
+// ---------------------------------------------------------------- interface
+function pastilles(zone, liste, courant, choisir) {
+  zone.innerHTML = '';
+  liste.forEach(([nom, val]) => {
+    const b = document.createElement('button'); b.title = nom; b.setAttribute('aria-pressed', val === courant);
+    b.style.background = val === 'degrade' ? 'linear-gradient(#2b2b30,#050506)' : val === 'transparent' ? 'conic-gradient(#555 25%,#999 0 50%,#555 0 75%,#999 0) 0 0/12px 12px' : val;
+    b.onclick = () => { choisir(val); zone.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); };
+    zone.appendChild(b);
+  });
+  if (zone.id === 'couleurs') {
+    const c = document.createElement('input'); c.type = 'color'; c.value = courant; c.title = 'Autre couleur';
+    c.oninput = () => { choisir(c.value); zone.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', false)); };
+    zone.appendChild(c);
+  }
+}
+$('#vetements').onclick = e => {
+  const v = e.target.dataset.v; if (!v) return;
+  etat.vetement = v; $('#vetements').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v));
+  afficherVetement();
+};
+$('#formats').onclick = e => {
+  const f = e.target.dataset.f; if (!f) return;
+  etat.format = f; $('#formats').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === f));
+  appliquerFormat();
+};
+$('#fModele').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  $('#infoModele').textContent = 'Chargement du modèle…';
+  try {
+    etat.externe[etat.vetement] = await chargerGLB(URL.createObjectURL(f));
+    etat.pivot[etat.vetement] = 0; afficherVetement();
+  } catch (err) { $('#infoModele').textContent = 'Ce fichier n\u2019a pas pu être lu. Il faut un modèle .glb.'; }
+  e.target.value = '';
+};
+$('#pivoter').onclick = () => { etat.pivot[etat.vetement] = (etat.pivot[etat.vetement] + 90) % 360; modele.rotation.y = rad(etat.pivot[etat.vetement]); reconstruireDecals(); };
+$('#retirerModele').onclick = () => { etat.externe[etat.vetement] = null; etat.pivot[etat.vetement] = 0; afficherVetement(); };
+$('#apercu').onclick = () => { if (lecture) arreter(); else lancer(false); };
+$('#libre').onclick = () => arreter();
+$('#enregistrer').onclick = () => {
+  if (enregistreur && enregistreur.state === 'recording') { lecture = null; enregistreur.stop(); controles.enabled = true; return; }
+  $('#resultat').innerHTML = '';
+  if (!demarrerEnregistrement()) return;
+  setTimeout(() => lancer(true), 400);
+};
+$('#image').onclick = () => {
+  renderer.render(scene, camera);
+  canvas.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'ozeil-' + etat.vetement + '.png'; a.click(); }, 'image/png');
+};
+
+pastilles($('#couleurs'), COULEURS, etat.couleur, v => { etat.couleur = v; appliquerCouleur(); });
+pastilles($('#fonds'), FONDS, etat.fond, v => { etat.fond = v; fond(v); });
+construirePlans(); construireCarte('front'); construireCarte('back');
+fond(etat.fond); appliquerFormat(); afficherVetement();
+
+// un modele pose dans studio/modeles/ est charge tout seul
+['tshirt', 'hoodie'].forEach(async nom => {
+  try {
+    const r = await fetch('studio/modeles/' + nom + '.glb', { method: 'HEAD' });
+    if (r.ok) { etat.externe[nom] = await chargerGLB('studio/modeles/' + nom + '.glb'); if (etat.vetement === nom) afficherVetement(); }
+  } catch (e) {}
+});
+
+window.studio = { etat, PLANS, lancer, arreter, camera, racine, renderer, scene, placer };
+requestAnimationFrame(boucle);
+</script>
+</body>
+</html>
